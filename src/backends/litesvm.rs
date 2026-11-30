@@ -44,7 +44,7 @@ impl Backend for LiteSvmBackend {
     }
 
     fn version(&self) -> String {
-        format!("litesvm {LITESVM_VERSION} (Agave {AGAVE_VERSION})")
+        format!("{LITESVM_VERSION} (Agave {AGAVE_VERSION})")
     }
 
     fn open(&self, fixture: &Fixture) -> Result<Box<dyn Session>, BackendError> {

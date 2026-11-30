@@ -172,6 +172,7 @@ pub struct ResolvedProgram {
     pub id: Address,
     pub builtin: bool,
     pub bytes: Option<Vec<u8>>,
+    pub path: Option<PathBuf>,
     pub sha256: Option<String>,
 }
 
@@ -428,8 +429,12 @@ impl Case {
         let mut programs = Vec::with_capacity(self.programs.len());
         for program in &self.programs {
             let id = parse_address(&program.id, "program.id")?;
-            let (bytes, sha256) = if program.builtin {
-                (None, program.sha256.as_ref().map(|s| s.to_lowercase()))
+            let (bytes, path, sha256) = if program.builtin {
+                (
+                    None,
+                    None,
+                    program.sha256.as_ref().map(|s| s.to_lowercase()),
+                )
             } else {
                 let relative = program.path.as_ref().ok_or_else(|| {
                     CaseError::Invalid(format!("program {:?} needs a path", program.name))
@@ -448,13 +453,14 @@ impl Case {
                         )));
                     }
                 }
-                (Some(bytes), Some(digest))
+                (Some(bytes), Some(path), Some(digest))
             };
             programs.push(ResolvedProgram {
                 name: program.name.clone(),
                 id,
                 builtin: program.builtin,
                 bytes,
+                path,
                 sha256,
             });
         }
@@ -713,7 +719,7 @@ program = "system"
         let fixture = case.prepare(".").unwrap();
         assert_eq!(fixture.steps.len(), 1);
         assert_eq!(fixture.payer, derive_keypair("payer").pubkey());
-        assert!(fixture.payer_has_keypair());
+        assert!(fixture.payer_keypair.is_some());
     }
 
     #[test]
@@ -827,12 +833,5 @@ is_writable = true
         assert_eq!(fixture.watch.len(), 2);
         assert!(fixture.watch.iter().any(|w| w.name == "payer"));
         assert!(fixture.watch.iter().any(|w| w.name.starts_with("@")));
-    }
-}
-
-impl Fixture {
-    #[cfg(test)]
-    fn payer_has_keypair(&self) -> bool {
-        self.payer_keypair.is_some()
     }
 }

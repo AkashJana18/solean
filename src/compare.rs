@@ -10,21 +10,11 @@ use serde::{Deserialize, Serialize};
 use crate::backend::{AccountObservation, Outcome, StepObservation};
 use crate::case::Fixture;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct CompareConfig {
     pub cu_tolerance: u64,
     pub ignore_logs: bool,
     pub ignore_cu: bool,
-}
-
-impl Default for CompareConfig {
-    fn default() -> Self {
-        Self {
-            cu_tolerance: 0,
-            ignore_logs: false,
-            ignore_cu: false,
-        }
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -190,8 +180,8 @@ pub fn compare(
                 result.divergences.push(
                     Divergence::new(
                         DivergenceKind::Logs,
-                        truncate(&left_logs.join("\\n"), 2_000),
-                        truncate(&right_logs.join("\\n"), 2_000),
+                        truncate(&left_logs.join(" | "), 2_000),
+                        truncate(&right_logs.join(" | "), 2_000),
                     )
                     .at_step(index)
                     .with_detail(first_log_difference(&left_logs, &right_logs)),

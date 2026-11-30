@@ -1,0 +1,36 @@
+schema_version = 1
+name = "system/transfer/insufficient-funds"
+description = "The payer attempts to transfer more lamports than it holds."
+payer = "payer"
+
+[[programs]]
+name = "system"
+id = "11111111111111111111111111111111"
+builtin = true
+
+[[accounts]]
+name = "payer"
+signer_seed = "payer-1"
+lamports = 1_000_000
+
+[[accounts]]
+name = "recipient"
+signer_seed = "recipient-1"
+lamports = 1_000_000
+
+[[steps]]
+program = "system"
+data = "hex:0200000000e1f50500000000"
+
+[[steps.accounts]]
+account = "payer"
+is_signer = true
+is_writable = true
+
+[[steps.accounts]]
+account = "recipient"
+is_signer = false
+is_writable = true
+
+[expect]
+max_compute_units = 200_000

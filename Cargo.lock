@@ -3930,7 +3930,6 @@ dependencies = [
  "toml",
  "tracing",
  "tracing-subscriber",
- "wait-timeout",
 ]
 
 [[package]]

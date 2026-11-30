@@ -56,11 +56,7 @@ impl Backend for PerturbBackend {
     }
 
     fn version(&self) -> String {
-        format!(
-            "solean {} ({} perturbation)",
-            crate::version(),
-            self.mode.as_str()
-        )
+        format!("{} perturbation", self.mode.as_str())
     }
 
     fn open(&self, fixture: &Fixture) -> Result<Box<dyn Session>, BackendError> {
