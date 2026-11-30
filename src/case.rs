@@ -307,6 +307,12 @@ impl Case {
                     program.name
                 )));
             }
+            if !program.builtin && program.sha256.is_none() {
+                return Err(CaseError::Invalid(format!(
+                    "program {:?} is not builtin and needs a sha256 digest",
+                    program.name
+                )));
+            }
             if let Some(digest) = &program.sha256 {
                 if digest.len() != 64 || !digest.chars().all(|c| c.is_ascii_hexdigit()) {
                     return Err(CaseError::Invalid(format!(
@@ -827,6 +833,32 @@ program = "fixture"
         let case = Case::from_toml_str(&raw).unwrap();
         let error = case.prepare(dir.path()).unwrap_err().to_string();
         assert!(error.contains("sha256 mismatch"));
+    }
+
+    #[test]
+    fn rejects_an_unpinned_program() {
+        let raw = format!(
+            r#"
+schema_version = 1
+name = "hash/missing"
+payer = "payer"
+
+[[programs]]
+name = "fixture"
+id = "{SYSTEM}"
+path = "fixture.so"
+
+[[accounts]]
+name = "payer"
+signer_seed = "payer"
+lamports = 10_000_000_000
+
+[[steps]]
+program = "fixture"
+"#
+        );
+        let error = Case::from_toml_str(&raw).unwrap_err().to_string();
+        assert!(error.contains("needs a sha256"));
     }
 
     #[test]
