@@ -32,6 +32,8 @@ enum Command {
     Run(RunArgs),
     /// Parse and resolve a case without executing it.
     Validate(ValidateArgs),
+    /// Execute every case under a directory and summarize the results.
+    Corpus(CorpusArgs),
     /// Generate deterministic cases from a seed.
     Generate(GenerateArgs),
     /// Minimize a failing case while it keeps failing.
@@ -88,6 +90,43 @@ struct ValidateArgs {
     /// Path to the case TOML.
     #[arg(long)]
     case: PathBuf,
+}
+
+#[derive(Debug, clap::Args)]
+struct CorpusArgs {
+    /// Directory tree of case TOML files.
+    #[arg(long, default_value = "cases")]
+    dir: PathBuf,
+    /// Baseline backend: litesvm, perturb:<mode>, or cmd:<path>.
+    #[arg(long, default_value = "litesvm")]
+    baseline: String,
+    /// Candidate backend: litesvm, perturb:<mode>, or cmd:<path>.
+    #[arg(long)]
+    candidate: String,
+    /// Extra argument passed to the baseline command, repeatable.
+    #[arg(long = "baseline-arg", allow_hyphen_values = true)]
+    baseline_args: Vec<String>,
+    /// Extra argument passed to the candidate command, repeatable.
+    #[arg(long = "candidate-arg", allow_hyphen_values = true)]
+    candidate_args: Vec<String>,
+    /// Directory for per-case JSON reports.
+    #[arg(long)]
+    out: Option<PathBuf>,
+    /// Write the aggregate JSON report to this path.
+    #[arg(long)]
+    summary: Option<PathBuf>,
+    /// Output format on stdout.
+    #[arg(long, value_enum, default_value_t = OutputFormat::Human)]
+    format: OutputFormat,
+    /// Compute-unit difference treated as acceptable.
+    #[arg(long)]
+    cu_tolerance: Option<u64>,
+    /// Do not compare program logs.
+    #[arg(long)]
+    ignore_logs: bool,
+    /// Do not compare compute units.
+    #[arg(long)]
+    ignore_cu: bool,
 }
 
 #[derive(Debug, clap::Args)]
@@ -166,6 +205,7 @@ fn dispatch() -> Result<ExitCode> {
     match Cli::parse().command {
         Command::Run(args) => run_command(args),
         Command::Validate(args) => validate_command(args),
+        Command::Corpus(args) => corpus_command(args),
         Command::Generate(args) => generate_command(args),
         Command::Shrink(args) => shrink_command(args),
         Command::Doctor => doctor_command(),
@@ -237,6 +277,57 @@ fn validate_command(args: ValidateArgs) -> Result<ExitCode> {
     println!("steps: {}", fixture.steps.len());
     println!("watched accounts: {}", fixture.watch.len());
     Ok(ExitCode::SUCCESS)
+}
+
+fn corpus_command(args: CorpusArgs) -> Result<ExitCode> {
+    let baseline = make_backend(&args.baseline, &args.baseline_args)?;
+    let candidate = make_backend(&args.candidate, &args.candidate_args)?;
+    let config = CompareConfig {
+        cu_tolerance: args.cu_tolerance.unwrap_or(0),
+        ignore_logs: args.ignore_logs,
+        ignore_cu: args.ignore_cu,
+    };
+
+    let report =
+        solean::corpus::run_corpus(&args.dir, baseline.as_ref(), candidate.as_ref(), config)
+            .with_context(|| format!("failed to scan corpus {}", args.dir.display()))?;
+
+    if let Some(dir) = &args.out {
+        for (index, case) in report.cases.iter().enumerate() {
+            if let Some(case_report) = &case.report {
+                let path = dir.join(format!("{index:03}-{}.json", slug(&case.name)));
+                case_report
+                    .write_json(&path)
+                    .with_context(|| format!("failed to write {}", path.display()))?;
+            }
+        }
+    }
+    if let Some(path) = &args.summary {
+        report
+            .write_json(path)
+            .with_context(|| format!("failed to write {}", path.display()))?;
+    }
+
+    match args.format {
+        OutputFormat::Human => print!("{}", report.render_human()),
+        OutputFormat::Json => {
+            println!(
+                "{}",
+                report
+                    .to_json()
+                    .context("failed to serialize the corpus report")?
+            );
+        }
+    }
+
+    Ok(ExitCode::from(report.exit_code()))
+}
+
+fn slug(value: &str) -> String {
+    value
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
+        .collect()
 }
 
 fn generate_command(args: GenerateArgs) -> Result<ExitCode> {

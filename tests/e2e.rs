@@ -91,6 +91,74 @@ fn a_process_backend_is_compared_through_the_protocol() {
 }
 
 #[test]
+fn a_corpus_run_summarizes_every_case() {
+    let dir = tempfile::tempdir().unwrap();
+    let summary = dir.path().join("summary.json");
+    solean()
+        .args([
+            "corpus",
+            "--dir",
+            "cases",
+            "--baseline",
+            "litesvm",
+            "--candidate",
+            "litesvm",
+            "--summary",
+            summary.to_str().unwrap(),
+        ])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("summary:"))
+        .stdout(predicate::str::contains("0 failed"))
+        .stdout(predicate::str::contains("0 errors"));
+
+    let json = fs::read_to_string(summary).unwrap();
+    assert!(json.contains("\"failed\": 0"));
+    assert!(json.contains("\"passed\": 3"));
+}
+
+#[test]
+fn a_corpus_run_returns_one_when_a_case_diverges() {
+    solean()
+        .args([
+            "corpus",
+            "--dir",
+            "cases",
+            "--baseline",
+            "litesvm",
+            "--candidate",
+            "perturb:lamports",
+        ])
+        .assert()
+        .code(1)
+        .stdout(predicate::str::contains("failed"));
+}
+
+#[test]
+fn a_corpus_run_returns_two_when_a_case_is_broken() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::copy("cases/system-transfer.toml", dir.path().join("valid.toml")).unwrap();
+    fs::write(
+        dir.path().join("broken.toml"),
+        "schema_version = 1\nname = \"\"\nsteps = []\n",
+    )
+    .unwrap();
+    solean()
+        .args([
+            "corpus",
+            "--dir",
+            dir.path().to_str().unwrap(),
+            "--baseline",
+            "litesvm",
+            "--candidate",
+            "litesvm",
+        ])
+        .assert()
+        .code(2)
+        .stdout(predicate::str::contains("errors"));
+}
+
+#[test]
 fn a_custom_sbpf_program_agrees_with_itself() {
     solean()
         .args([

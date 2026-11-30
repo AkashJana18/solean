@@ -7,6 +7,7 @@ pub mod backend;
 pub mod backends;
 pub mod case;
 pub mod compare;
+pub mod corpus;
 pub mod doctor;
 pub mod generate;
 pub mod report;
