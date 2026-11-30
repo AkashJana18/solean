@@ -91,6 +91,19 @@ fn a_process_backend_is_compared_through_the_protocol() {
 }
 
 #[test]
+fn inspect_prints_the_process_request() {
+    solean()
+        .args(["inspect", "--case", "cases/lean-counter.toml"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("\"schema_version\": 1"))
+        .stdout(predicate::str::contains(
+            "\"case_name\": \"lean/counter/transitions\"",
+        ))
+        .stdout(predicate::str::contains("\"program_id\":"));
+}
+
+#[test]
 fn a_corpus_run_summarizes_every_case() {
     let dir = tempfile::tempdir().unwrap();
     let summary = dir.path().join("summary.json");

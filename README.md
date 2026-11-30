@@ -60,6 +60,7 @@ JSON reports are deterministic and include the trust boundary.
 | `solean run` | Execute a case on a baseline and a candidate |
 | `solean corpus` | Execute every case under a directory and summarize |
 | `solean validate` | Parse, resolve, hash, and check a case |
+| `solean inspect` | Print the exact request a process backend receives |
 | `solean generate` | Write seeded cases for a corpus |
 | `solean shrink` | Minimize a failing case |
 | `solean doctor` | Show available toolchain pieces |
@@ -132,6 +133,9 @@ See `SPEC.md` section 7 for the full rules.
 The process protocol is one JSON request on stdin and one JSON response on
 stdout. It is defined in `SPEC.md` section 8. A wrapper around `qedsvm` or a
 `lean-svm` execution runner is a small program, not a fork of this repository.
+
+A working qedsvm adapter lives in `adapters/qedsvm-adapter`. It is built from a
+pinned qedsvm checkout because qedsvm is not published as a crate.
 
 Example:
 
@@ -225,6 +229,12 @@ The `cases/lean-counter.toml` fixture is a small but real example: a Lean 4
 counter compiled to sBPF v3 by `lean-svm` at commit `1f8b057`, then executed on
 Agave through LiteSVM across increment, add, a rejected signer check, init, and an
 unknown instruction.
+
+## Acknowledgements
+
+Built on Agave and LiteSVM, with adapters for qedsvm and Lean tooling from
+`lean-svm` and `solanalib`. The Lean counter fixture is compiled from
+`lean-svm`, Apache-2.0.
 
 ## License
 

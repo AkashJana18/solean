@@ -7,6 +7,9 @@ that speaks the batch protocol.
 Prefer the command protocol. It keeps the VM's dependencies out of this crate and
 makes the adapter easy to replace when the VM is pre-1.0.
 
+A working qedsvm adapter is in `adapters/qedsvm-adapter`. Use it as the reference
+implementation when writing another one.
+
 ## Protocol in one page
 
 The harness starts the command once per case, writes one JSON request to stdin,
@@ -85,6 +88,17 @@ Rules:
   diagnostic in `custom`.
 - Compute units must be the VM's own accounting, not a wall-clock estimate.
 - The response's `schema_version` must match the request.
+
+## See the request
+
+Before writing an adapter, print the exact request it will receive:
+
+```bash
+cargo run -- inspect --case cases/lean-counter.toml
+```
+
+The output includes the resolved program paths, account addresses, watch set,
+and instruction data. It is the same JSON that `cmd:<path>` writes to stdin.
 
 ## Adapter shape
 

@@ -32,6 +32,8 @@ enum Command {
     Run(RunArgs),
     /// Parse and resolve a case without executing it.
     Validate(ValidateArgs),
+    /// Print the exact request a process backend receives.
+    Inspect(ValidateArgs),
     /// Execute every case under a directory and summarize the results.
     Corpus(CorpusArgs),
     /// Generate deterministic cases from a seed.
@@ -205,6 +207,7 @@ fn dispatch() -> Result<ExitCode> {
     match Cli::parse().command {
         Command::Run(args) => run_command(args),
         Command::Validate(args) => validate_command(args),
+        Command::Inspect(args) => inspect_command(args),
         Command::Corpus(args) => corpus_command(args),
         Command::Generate(args) => generate_command(args),
         Command::Shrink(args) => shrink_command(args),
@@ -276,6 +279,21 @@ fn validate_command(args: ValidateArgs) -> Result<ExitCode> {
     println!("accounts: {}", fixture.accounts.len());
     println!("steps: {}", fixture.steps.len());
     println!("watched accounts: {}", fixture.watch.len());
+    Ok(ExitCode::SUCCESS)
+}
+
+fn inspect_command(args: ValidateArgs) -> Result<ExitCode> {
+    let case = Case::load(&args.case)
+        .with_context(|| format!("failed to load case {}", args.case.display()))?;
+    let base_dir = args.case.parent().unwrap_or_else(|| Path::new("."));
+    let fixture = case
+        .prepare(base_dir)
+        .with_context(|| format!("failed to prepare case {}", args.case.display()))?;
+    let request = solean::backends::cmd::CmdRequest::from_fixture(&fixture);
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&request).context("failed to serialize the request")?
+    );
     Ok(ExitCode::SUCCESS)
 }
 

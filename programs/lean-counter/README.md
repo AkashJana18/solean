@@ -9,6 +9,7 @@
 | Lean | `leanprover/lean4:v4.36.0` |
 | Compiler output | 1,256 bytes |
 | SHA-256 | `3471f8b58586f753fe2cb86d82640a181dece639f337759095d733f160719e7b` |
+| License | Apache-2.0, from `lean-svm` |
 
 The compiled binary is checked in so CI does not need a Lean toolchain. Rebuild
 it with:

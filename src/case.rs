@@ -445,7 +445,11 @@ impl Case {
                 let relative = program.path.as_ref().ok_or_else(|| {
                     CaseError::Invalid(format!("program {:?} needs a path", program.name))
                 })?;
-                let path = resolve_path(base_dir, relative);
+                let resolved = resolve_path(base_dir, relative);
+                let path = fs::canonicalize(&resolved).map_err(|source| CaseError::Io {
+                    path: resolved,
+                    source,
+                })?;
                 let bytes = fs::read(&path).map_err(|source| CaseError::Io {
                     path: path.clone(),
                     source,
