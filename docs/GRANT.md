@@ -88,18 +88,18 @@ Deliverable: nightly corpus, dashboard, and CI integration.
 
 Deliverable: trust report, attestation, and two external reproductions.
 
+Milestones 2 and 3 are contingent on milestone 1 and are scoped and priced after
+the first report.
+
 ## Budget
 
-| Milestone | Duration | Request |
-| --- | --- | --- |
-| 1 | 4 weeks | $15,000 |
-| 2 | 4 weeks | $15,000 |
-| 3 | 4 weeks | $15,000 |
-| Total | 12 weeks | $45,000 |
+This proposal asks for milestone 1 only: four weeks, one engineer, test
+infrastructure, and a public report. The amount is shared with the reviewer and
+is scoped to the deliverables above. Later milestones are priced after the first
+report, when the corpus size and the remaining gaps are known.
 
-The request covers one engineer and test infrastructure. The work is Apache-2.0
-and public from the first commit. A smaller first check for milestone 1 is
-acceptable and preferred.
+The work is Apache-2.0 and public from the first commit. A smaller first check is
+preferred over a large upfront commitment.
 
 ## Success metrics
 
