@@ -22,6 +22,7 @@ cargo run -- doctor
 cargo run -- validate --case cases/system-transfer.toml
 cargo run -- run --case cases/system-transfer.toml \
   --baseline litesvm --candidate litesvm
+cargo run -- corpus --dir cases --baseline litesvm --candidate litesvm
 cargo run -- generate --seed 42 --count 25 --out /tmp/solean-cases
 ```
 
@@ -41,6 +42,7 @@ git config core.hooksPath .githooks
 | `src/backends/cmd.rs` | Out-of-process batch protocol adapter |
 | `src/backends/perturb.rs` | Test-only backend that injects known differences |
 | `src/compare.rs` | Divergence classification and verdicts |
+| `src/corpus.rs` | Corpus discovery, aggregate runs, exit codes |
 | `src/report.rs` | Deterministic JSON and human reports |
 | `src/generate.rs` | Seeded case generator |
 | `src/shrink.rs` | Case shrinker |

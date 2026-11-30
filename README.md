@@ -55,6 +55,7 @@ JSON reports are deterministic and include the trust boundary.
 | Command | Purpose |
 | --- | --- |
 | `solean run` | Execute a case on a baseline and a candidate |
+| `solean corpus` | Execute every case under a directory and summarize |
 | `solean validate` | Parse, resolve, hash, and check a case |
 | `solean generate` | Write seeded cases for a corpus |
 | `solean shrink` | Minimize a failing case |
@@ -137,6 +138,24 @@ cargo run -- run --case cases/system-transfer.toml \
   --candidate cmd:/path/to/qedsvm-adapter
 ```
 
+## Release gate
+
+Run a whole corpus, keep per-case evidence, and fail CI on the first summary with
+a divergence or an error:
+
+```bash
+cargo run -- corpus \
+  --dir cases \
+  --baseline litesvm \
+  --candidate cmd:/path/to/qedsvm-adapter \
+  --out reports/cases \
+  --summary reports/summary.json
+```
+
+The aggregate exit code is `0` when every case passes, `1` when at least one case
+diverges, and `2` when at least one case cannot be parsed or executed. A broken
+case is never silently reported as a behavioral difference.
+
 ## What a pass means
 
 A passing run establishes agreement on the tested inputs, the watched accounts,
@@ -154,6 +173,7 @@ src/backends/litesvm.rs  Agave baseline
 src/backends/cmd.rs      out-of-process protocol adapter
 src/backends/perturb.rs  test-only divergence injector
 src/compare.rs           divergence classification
+src/corpus.rs            corpus discovery and aggregate runs
 src/report.rs            deterministic JSON and human reports
 src/generate.rs          seeded case generator
 src/shrink.rs            case minimizer
