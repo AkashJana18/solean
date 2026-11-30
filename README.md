@@ -1,0 +1,192 @@
+# solean
+
+Independent differential conformance for Lean-on-Solana artifacts.
+
+`solean` runs the same scenario on two Solana VM implementations and reports every
+behavioral difference with a minimized reproduction. The baseline is Agave through
+LiteSVM. The candidate can be `qedsvm`, a `lean-svm` runner, or any process that
+speaks the versioned backend protocol.
+
+This is the missing release gate for the current wave of Lean tooling on Solana.
+Compiler proofs are proofs about a model. They do not prove that the emitted ELF,
+the linker, the syscall boundary, or the account model match Agave. `solean` is
+how that gap gets measured instead of assumed.
+
+## Status
+
+Version 0.1.0. The differential harness, LiteSVM baseline, process protocol,
+generator, shrinker, and reports are working and tested. Real `qedsvm` and
+`lean-svm` adapters are the next milestone. Read `SPEC.md` for the contract and
+the trust boundary.
+
+## Quick start
+
+```bash
+cargo build
+cargo run -- doctor
+cargo run -- validate --case cases/system-transfer.toml
+cargo run -- run --case cases/system-transfer.toml \
+  --baseline litesvm --candidate litesvm
+```
+
+A passing run:
+
+```
+solean 0.1.0
+case: system/transfer/happy-path (hash 49661ed6...)
+baseline: litesvm 0.18.2 (Agave 4.3.2)
+candidate: litesvm 0.18.2 (Agave 4.3.2)
+steps: 1 executed, 1 compared; accounts watched: 2
+verdict: PASS (0 divergences, 0 tolerated delta(s))
+```
+
+Detect a divergence with the test-only perturbation backend:
+
+```bash
+cargo run -- run --case cases/system-transfer.toml \
+  --baseline litesvm --candidate perturb:lamports
+```
+
+Exit codes: `0` pass, `1` divergence, `2` configuration, backend, or I/O error.
+JSON reports are deterministic and include the trust boundary.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `solean run` | Execute a case on a baseline and a candidate |
+| `solean validate` | Parse, resolve, hash, and check a case |
+| `solean generate` | Write seeded cases for a corpus |
+| `solean shrink` | Minimize a failing case |
+| `solean doctor` | Show available toolchain pieces |
+
+Useful flags:
+
+```bash
+--report reports/run.json        # write the JSON report
+--format json                    # print the JSON report
+--cu-tolerance 5                 # accept a small compute-unit delta
+--ignore-logs                    # do not compare program logs
+--ignore-cu                      # do not compare compute units
+```
+
+## Case format
+
+Cases are TOML and reject unknown fields. Paths are relative to the case file.
+
+```toml
+schema_version = 1
+name = "system/transfer/happy-path"
+payer = "payer"
+
+[[programs]]
+name = "system"
+id = "11111111111111111111111111111111"
+builtin = true
+
+[[accounts]]
+name = "payer"
+signer_seed = "payer-1"
+lamports = 10_000_000_000
+
+[[accounts]]
+name = "recipient"
+signer_seed = "recipient-1"
+lamports = 1_000_000
+
+[[steps]]
+program = "system"
+data = "hex:0200000000e1f50500000000"
+
+[[steps.accounts]]
+account = "payer"
+is_signer = true
+is_writable = true
+
+[[steps.accounts]]
+account = "recipient"
+is_writable = true
+
+[expect]
+max_compute_units = 200_000
+```
+
+Keypairs are derived as `SHA-256("solean/v1/signer/" || seed)`, so the same case
+produces the same addresses on every machine. Program files can be pinned with a
+`sha256` digest. Data accepts `hex:`, `base64:`, and `utf8:` prefixes.
+
+See `SPEC.md` section 7 for the full rules.
+
+## Backends
+
+| Spec | Backend |
+| --- | --- |
+| `litesvm` | Agave through LiteSVM, the behavioral baseline |
+| `perturb:<mode>` | Test-only mutation of a LiteSVM run |
+| `cmd:<path>` | Out-of-process adapter using the batch protocol |
+
+The process protocol is one JSON request on stdin and one JSON response on
+stdout. It is defined in `SPEC.md` section 8. A wrapper around `qedsvm` or a
+`lean-svm` execution runner is a small program, not a fork of this repository.
+
+Example:
+
+```bash
+cargo run -- run --case cases/system-transfer.toml \
+  --baseline litesvm \
+  --candidate cmd:/path/to/qedsvm-adapter
+```
+
+## What a pass means
+
+A passing run establishes agreement on the tested inputs, the watched accounts,
+the outcome class, return data, logs unless ignored, and compute units within
+tolerance. It does not establish that Agave is correct, that Lean source matches
+the compiled binary, that compiler proofs are sound, or that the corpus covers
+the reachable state space. Every JSON report carries this boundary.
+
+## Repository layout
+
+```
+src/case.rs              case schema, validation, fixture preparation
+src/backend.rs           backend traits and normalized observations
+src/backends/litesvm.rs  Agave baseline
+src/backends/cmd.rs      out-of-process protocol adapter
+src/backends/perturb.rs  test-only divergence injector
+src/compare.rs           divergence classification
+src/report.rs            deterministic JSON and human reports
+src/generate.rs          seeded case generator
+src/shrink.rs            case minimizer
+src/runner.rs            orchestration
+src/main.rs              CLI
+cases/                   checked-in example cases
+tests/                   end-to-end tests
+```
+
+## Development
+
+```bash
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+python3 scripts/check-dashes.py
+```
+
+Install the local git hook with `git config core.hooksPath .githooks`. Read
+`AGENTS.md` before changing behavior.
+
+## Why this exists
+
+`lean-svm` shipped on 2026-11-25 with 107 machine-checked compiler theorems and a
+warning that it is unaudited and for research only. On 2026-11-29, `lean-svm-jit`
+reported all 436 official sBPF tests passing. `qedsvm` provides an independent
+Lean model of the VM. `solanalib` provides shared runtime models. sBPF v3 is now
+the format required for new deployments and upgrades under SIMD-0500.
+
+The ecosystem has compilers, models, and proofs. It does not have an independent,
+reproducible way to compare a compiled artifact's behavior with Agave on inputs
+nobody hand picked. That is the gap this project fills.
+
+## License
+
+Apache-2.0.
