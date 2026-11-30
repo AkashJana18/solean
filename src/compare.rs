@@ -31,6 +31,7 @@ pub enum DivergenceKind {
     Owner,
     Executable,
     AccountData,
+    Expectation,
 }
 
 impl DivergenceKind {
@@ -47,6 +48,7 @@ impl DivergenceKind {
             Self::Owner => "owner",
             Self::Executable => "executable",
             Self::AccountData => "account_data",
+            Self::Expectation => "expectation",
         }
     }
 }
@@ -141,6 +143,25 @@ pub fn compare(
             baseline.len().to_string(),
             candidate.len().to_string(),
         ));
+    }
+
+    if let Some(max) = fixture.expectations.max_compute_units {
+        for (label, observations) in [("baseline", baseline), ("candidate", candidate)] {
+            for (index, step) in observations.iter().enumerate() {
+                if let Some(units) = step.compute_units {
+                    if units > max {
+                        result.divergences.push(
+                            Divergence::new(
+                                DivergenceKind::Expectation,
+                                format!("<= {max} compute units"),
+                                format!("{label} used {units}"),
+                            )
+                            .at_step(index),
+                        );
+                    }
+                }
+            }
+        }
     }
 
     let steps = baseline.len().min(candidate.len());
@@ -577,6 +598,20 @@ is_writable = true
             },
         );
         assert!(relaxed.passed());
+    }
+
+    #[test]
+    fn compute_unit_budget_is_enforced_per_backend() {
+        let mut fixture = fixture();
+        fixture.expectations.max_compute_units = Some(50);
+        let left = vec![observation(base_accounts(&fixture))];
+        let right = left.clone();
+        let result = compare(&fixture, &left, &right, CompareConfig::default());
+        assert_eq!(result.divergences.len(), 2);
+        assert!(result
+            .divergences
+            .iter()
+            .all(|d| d.kind == DivergenceKind::Expectation));
     }
 
     #[test]
