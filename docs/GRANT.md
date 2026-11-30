@@ -7,10 +7,11 @@ repository. It is not a claim that the work is complete.
 
 `solean` is an independent differential conformance harness for Lean-on-Solana
 artifacts. It executes the same scenario on Agave and a second SVM, then reports
-every behavioral divergence with a minimized reproduction. The first milestone is
-a working adapter for `qedsvm` and a pinned corpus of Lean programs, so a Lean
-compiler change can be qualified with evidence instead of a self-reported test
-run.
+every behavioral divergence with a minimized reproduction. The qedsvm adapter and
+a first Lean program already work. This grant extends that to a pinned corpus of
+the remaining Lean examples, a nightly qualification run, and a release pack, so
+a Lean compiler change can be qualified with evidence instead of a self-reported
+test run.
 
 ## Why now
 
@@ -57,14 +58,16 @@ picked.
 
 ## Milestones
 
-### Milestone 1: real adapters (4 weeks)
+### Milestone 1: corpus and first report (4 weeks)
 
-- Implement the `qedsvm` batch adapter against a pinned commit.
-- Add a corpus of the eight `lean-svm` examples and `percolator-lean`.
-- Publish the first conformance report with hashes and versions.
+The qedsvm adapter is working. This milestone:
+
+- Add the eight `lean-svm` examples and `percolator-lean` to the pinned corpus.
+- Publish the first full conformance report with hashes and versions.
 - Triage every divergence and file upstream issues with minimized cases.
+- Reproduce the run on a second machine or CI runner.
 
-Deliverable: `qedsvm` adapter, corpus, and a public report.
+Deliverable: pinned corpus, public report, and an independent reproduction.
 
 ### Milestone 2: continuous corpus (4 weeks)
 
