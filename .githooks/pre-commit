@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+python3 scripts/check-dashes.py
+
+if [ -f Cargo.toml ]; then
+    cargo fmt --check
+fi
