@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "tool": {
+    "name": "solean",
+    "version": "0.1.0"
+  },
+  "case": {
+    "name": "lean/counter/transitions",
+    "hash": "78cecc94bc5ae183be7fe1aa5b2b2f3313d7d733dfa927d11b0284df77ad7f4f",
+    "programs": [
+      {
+        "name": "lean-counter",
+        "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+        "builtin": false,
+        "sha256": "3471f8b58586f753fe2cb86d82640a181dece639f337759095d733f160719e7b"
+      }
+    ],
+    "accounts": 2,
+    "steps": 5
+  },
+  "baseline": {
+    "name": "litesvm",
+    "version": "0.18.2 (Agave 4.3.2)"
+  },
+  "candidate": {
+    "name": "cmd",
+    "version": "/tmp/qedsvm-build/solean-adapter/target/release/solean-qedsvm-adapter"
+  },
+  "config": {
+    "cu_tolerance": 0,
+    "ignore_logs": false,
+    "ignore_cu": false
+  },
+  "steps": {
+    "executed": 5,
+    "compared": 5
+  },
+  "divergences": [],
+  "tolerated": [],
+  "verdict": {
+    "passed": true,
+    "divergence_count": 0,
+    "tolerated_count": 0
+  },
+  "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+}
