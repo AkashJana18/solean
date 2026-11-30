@@ -244,6 +244,10 @@ For each step, compare in this order:
    instruction-level backend does not. The comparator adds the cumulative fee
    reported by each backend back to the payer on that side before comparing
    lamports. A transaction fee is not a program divergence.
+6. **Environment**: the Agave baseline pins the Clock sysvar to slot 1 with all
+   other fields zero, matching qedsvm's Mollusk-derived default. The baseline
+   advances the blockhash before each step, so a repeated instruction is a
+   distinct transaction and signature deduplication is not compared.
 
 After the last step, compare every account in the watch set:
 

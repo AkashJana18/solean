@@ -9,6 +9,9 @@ to debug by hand and specific enough to catch a regression.
 | `system-transfer-insufficient.toml` | Builtin System | 1 | A failed transfer with the same account set |
 | `counter-increment.toml` | Rust sBPF v3 | 4 | Account data mutation, return data, invalid instruction |
 | `lean-counter.toml` | Lean sBPF v3 | 5 | Increment, add, signer rejection, init, invalid instruction |
+| `lean-noop.toml` | Lean sBPF v3 | 1 | A program that touches no account |
+| `lean-vault.toml` | Lean sBPF v3 | 1 | Signer authorization, vault ownership, lamport transfer |
+| `lean-hashcheck.toml` | Lean sBPF v3 | 1 | SHA-256 syscall, Clock sysvar, 40-byte state |
 
 ## Program provenance
 
@@ -16,6 +19,9 @@ to debug by hand and specific enough to catch a regression.
   `programs/counter/build.sh`.
 - `programs/lean-counter/counter.so` is `Examples.Counter` from `lean-svm` at
   commit `1f8b057`. Build it with `programs/lean-counter/build.sh`.
+- `programs/lean-examples/` holds `Examples.Noop`, `Examples.Vault`, and
+  `Examples.HashCheck` from the same commit. Build them with
+  `programs/lean-examples/build.sh`.
 
 Both binaries are checked in with pinned SHA-256 digests so CI does not need a
 Solana or Lean toolchain. Rebuilding a fixture requires updating the digest in

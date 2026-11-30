@@ -39,18 +39,19 @@ picked.
 - Corpus runs with per-case reports and CI-friendly exit codes.
 - A custom sBPF v3 fixture that mutates account data, returns data, and rejects an
   unknown instruction, executed through the harness.
-- A Lean 4 counter compiled by `lean-svm` at commit `1f8b057` to sBPF v3, with
-  five transitions executed on Agave and checked into the corpus.
-- A working qedsvm adapter and the first cross-implementation pass: Agave and
-  qedsvm agree on the Lean counter across all five steps, including two failure
-  paths, after log-framing and cumulative-fee normalization.
+- Four Lean 4 examples compiled by `lean-svm` at commit `1f8b057` to sBPF v3:
+  Counter, Noop, Vault, and HashCheck.
+- A working qedsvm adapter and a four-program cross-implementation pass: Agave
+  and qedsvm agree on all four, including the Counter's two failure paths, after
+  log-framing, fee, clock, and transaction normalization.
 - A test suite covering the parser, comparator, reports, generator, shrinker,
   corpus runner, LiteSVM backend, protocol adapter, and CLI.
 
 ## What is missing
 
-1. A pinned corpus of the remaining Lean examples and `percolator-lean`. One
-   Lean program and the qedsvm adapter are already integrated.
+1. A pinned corpus of the token-heavy Lean examples (`Amm`, `Lending`,
+   `DutchAuction`, `BondingCurve`) and `percolator-lean`. Four of the eight
+   examples and the qedsvm adapter are already integrated.
 2. A nightly corpus with a published pass rate and divergence list.
 3. A trust report that records the Lean toolchain, compiler commit, program
    hashes, and the exact proof boundary.
@@ -62,7 +63,8 @@ picked.
 
 The qedsvm adapter is working. This milestone:
 
-- Add the eight `lean-svm` examples and `percolator-lean` to the pinned corpus.
+- Add the remaining token-heavy `lean-svm` examples and `percolator-lean` to the
+  pinned corpus.
 - Publish the first full conformance report with hashes and versions.
 - Triage every divergence and file upstream issues with minimized cases.
 - Reproduce the run on a second machine or CI runner.

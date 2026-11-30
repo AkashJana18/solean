@@ -96,6 +96,11 @@ The JSON report is the artifact to archive. The human report is a convenience.
 - The fee adjustment assumes the fixture payer is the transaction fee payer. A
   case with a different fee payer needs a dedicated field before it can rely on
   this normalization.
+- The baseline fixes the Clock sysvar to slot 1. Programs that depend on
+  wall-clock time or slot progression need an explicit scenario, which is not yet
+  part of the case schema.
+- Transaction signatures and signature-level deduplication are not compared. The
+  baseline advances the blockhash between steps so repeated instructions execute.
 - The watch set excludes accounts not named by the case. A program that mutates an
   undeclared account will not be caught.
 - The process protocol trusts the adapter to report its own compute units and

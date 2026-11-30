@@ -28,3 +28,21 @@ cd adapters/qedsvm-adapter
 
 The full write-up is in `docs/FINDINGS.md`. A pass is evidence for these five
 inputs, not a proof.
+
+## lean-corpus-qedsvm.json
+
+Four Lean programs compared against qedsvm: Counter, Noop, Vault, and HashCheck.
+Summary: 4 total, 4 passed, 0 failed, 0 errors.
+
+Reproduce:
+
+```bash
+./target/debug/solean corpus \
+  --dir cases \
+  --filter lean \
+  --baseline litesvm \
+  --candidate cmd:target/release/qedsvm-adapter
+```
+
+The report includes one nested run report per case, each with its own case hash,
+program hash, backend versions, and trust boundary.

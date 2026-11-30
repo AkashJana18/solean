@@ -21,10 +21,11 @@ generator, shrinker, corpus runner, and reports are working and tested. The
 repository includes a Lean 4 counter compiled by `lean-svm` at commit `1f8b057`
 and a qedsvm adapter.
 
-The first cross-implementation run passes: Agave and qedsvm agree on the Lean
-counter across five transitions, including two failure paths, after documented
-log-framing and cumulative-fee normalization. See `docs/FINDINGS.md`. Read
-`SPEC.md` for the contract and the trust boundary.
+Four Lean programs now pass cross-implementation comparison: Counter, Noop,
+Vault, and HashCheck all agree between Agave and qedsvm after documented
+log-framing, fee, clock, and transaction-normalization rules. See
+`docs/FINDINGS.md` and `docs/evidence/lean-corpus-qedsvm.json`. Read `SPEC.md`
+for the contract and the trust boundary.
 
 ## Quick start
 
@@ -193,6 +194,7 @@ src/main.rs              CLI
 cases/                   checked-in example cases
 programs/counter/        hand-written Rust sBPF v3 fixture
 programs/lean-counter/   Lean 4 counter compiled by lean-svm
+programs/lean-examples/  Lean 4 Noop, Vault, and HashCheck fixtures
 tests/                   end-to-end tests
 ```
 

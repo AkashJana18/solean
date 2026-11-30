@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "tool": {
+    "name": "solean",
+    "version": "0.1.0"
+  },
+  "baseline": {
+    "name": "litesvm",
+    "version": "0.18.2 (Agave 4.3.2)"
+  },
+  "candidate": {
+    "name": "cmd",
+    "version": "target/release/qedsvm-adapter"
+  },
+  "summary": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "errors": 0
+  },
+  "cases": [
+    {
+      "path": "cases/lean-counter.toml",
+      "name": "lean/counter/transitions",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.1.0"
+        },
+        "case": {
+          "name": "lean/counter/transitions",
+          "hash": "78cecc94bc5ae183be7fe1aa5b2b2f3313d7d733dfa927d11b0284df77ad7f4f",
+          "programs": [
+            {
+              "name": "lean-counter",
+              "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+              "builtin": false,
+              "sha256": "3471f8b58586f753fe2cb86d82640a181dece639f337759095d733f160719e7b"
+            }
+          ],
+          "accounts": 2,
+          "steps": 5
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "cmd",
+          "version": "target/release/qedsvm-adapter"
+        },
+        "config": {
+          "cu_tolerance": 0,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 5,
+          "compared": 5
+        },
+        "divergences": [],
+        "tolerated": [],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 0
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    },
+    {
+      "path": "cases/lean-hashcheck.toml",
+      "name": "lean/hashcheck",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.1.0"
+        },
+        "case": {
+          "name": "lean/hashcheck",
+          "hash": "a9a0edd301f748254be124dc6e80218067b87dc20e95462e4da9a3a780e850ed",
+          "programs": [
+            {
+              "name": "lean-hashcheck",
+              "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+              "builtin": false,
+              "sha256": "aabbcc9f9466092f071cd6140099397e01d43f2ab59ab23e2be4e9cba25d9bf3"
+            }
+          ],
+          "accounts": 2,
+          "steps": 1
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "cmd",
+          "version": "target/release/qedsvm-adapter"
+        },
+        "config": {
+          "cu_tolerance": 0,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 1,
+          "compared": 1
+        },
+        "divergences": [],
+        "tolerated": [],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 0
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    },
+    {
+      "path": "cases/lean-noop.toml",
+      "name": "lean/noop",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.1.0"
+        },
+        "case": {
+          "name": "lean/noop",
+          "hash": "056016d5a60388ac65a10601c42368eb1ecb3c76fe3f467d4ad4f4102fe343ea",
+          "programs": [
+            {
+              "name": "lean-noop",
+              "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+              "builtin": false,
+              "sha256": "f513564e52df555cfdace9173451cb44471d54972c413fc4f4845d92ea2b9230"
+            }
+          ],
+          "accounts": 1,
+          "steps": 1
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "cmd",
+          "version": "target/release/qedsvm-adapter"
+        },
+        "config": {
+          "cu_tolerance": 0,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 1,
+          "compared": 1
+        },
+        "divergences": [],
+        "tolerated": [],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 0
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    },
+    {
+      "path": "cases/lean-vault.toml",
+      "name": "lean/vault",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.1.0"
+        },
+        "case": {
+          "name": "lean/vault",
+          "hash": "ee691ff59ccf9d8fe88ac3153ade4e3439f397c6a268a68b18899c4f3844683d",
+          "programs": [
+            {
+              "name": "lean-vault",
+              "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+              "builtin": false,
+              "sha256": "5d882ab960f2a664937023f091ecb1171553157b9c5d06d79afd320ee1501bba"
+            }
+          ],
+          "accounts": 3,
+          "steps": 1
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "cmd",
+          "version": "target/release/qedsvm-adapter"
+        },
+        "config": {
+          "cu_tolerance": 0,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 1,
+          "compared": 1
+        },
+        "divergences": [],
+        "tolerated": [],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 0
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    }
+  ],
+  "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+}

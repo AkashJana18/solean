@@ -67,3 +67,55 @@ The exact command used was:
 - It does not cover inputs outside the five steps.
 - It does not cover a different `lean-svm` commit or a different Lean toolchain.
 - It does not replace an audit of the program, the compiler, or qedsvm.
+
+## 2026-12-01: Four Lean examples, Agave versus qedsvm
+
+**Verdict: PASS, 4 of 4 programs, 0 divergences.**
+
+| Program | Case | Result |
+| --- | --- | --- |
+| `Examples.Counter` | `cases/lean-counter.toml` | pass |
+| `Examples.Noop` | `cases/lean-noop.toml` | pass |
+| `Examples.Vault` | `cases/lean-vault.toml` | pass |
+| `Examples.HashCheck` | `cases/lean-hashcheck.toml` | pass |
+
+Evidence: `docs/evidence/lean-corpus-qedsvm.json`.
+
+All four binaries come from `lean-svm` commit `1f8b057`, Lean 4.36.0. The
+baseline is LiteSVM 0.18.2 with Agave 4.3.2. The candidate is the qedsvm adapter
+at qedsvm commit `8988595`.
+
+The run exposed two environment issues that looked like program divergences:
+
+1. **Clock slot.** `HashCheck` writes the Clock slot into account data.
+   LiteSVM's default slot was not 1, while qedsvm's Mollusk-derived default is
+   slot 1. The baseline now pins the Clock sysvar to slot 1 with all other fields
+   zero, so both sides execute under the same environment.
+2. **Transaction deduplication.** The Rust counter case repeats the first
+   instruction as its third step. Agave rejected the repeated transaction as
+   `AlreadyProcessed`; qedsvm executed it. The baseline now expires the blockhash
+   before each step, so every step is a distinct transaction.
+
+Both fixes are environment normalization, not suppression. The program's own
+outcome, return data, CU, logs, and account data are still compared.
+
+### Coverage gap
+
+qedsvm's Rust `Svm` does not dispatch the builtin System program as a top-level
+program. The two System transfer cases return a backend error, not a divergence.
+The harness keeps that distinction: an error is not evidence of a behavioral
+difference.
+
+### What this establishes
+
+Agave and qedsvm agreed on four Lean programs, including a no-op, a lamport
+vault, a hash and clock read, and a state-machine counter. The runs cover success,
+failure, account data, return data, logs, and compute units.
+
+### What this does not establish
+
+- The token-heavy examples (`Amm`, `Lending`, `DutchAuction`, `BondingCurve`) and
+  `percolator-lean` are not covered yet.
+- The clock is fixed. Programs that depend on wall-clock time need a scenario
+  with an explicit clock, not the default.
+- A pass is evidence for the tested inputs, not a proof.
