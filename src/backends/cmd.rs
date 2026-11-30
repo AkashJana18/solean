@@ -353,6 +353,7 @@ pub fn mock_response(request: &CmdRequest, mode: MockMode) -> CmdResponse {
                 outcome,
                 logs: vec!["Program log: mock".to_string()],
                 compute_units,
+                fee: None,
                 return_data: Vec::new(),
                 accounts,
             }

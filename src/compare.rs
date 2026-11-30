@@ -134,6 +134,7 @@ pub fn compare(
         .iter()
         .map(|watched| (watched.pubkey.to_string(), watched.name.clone()))
         .collect();
+    let payer = fixture.payer.to_string();
 
     result.accounts_compared = fixture.watch.len();
 
@@ -167,9 +168,14 @@ pub fn compare(
     let steps = baseline.len().min(candidate.len());
     result.steps_compared = steps;
 
+    let mut baseline_fees = 0u64;
+    let mut candidate_fees = 0u64;
+
     for index in 0..steps {
         let left = &baseline[index];
         let right = &candidate[index];
+        baseline_fees = baseline_fees.saturating_add(left.fee.unwrap_or(0));
+        candidate_fees = candidate_fees.saturating_add(right.fee.unwrap_or(0));
 
         if left.outcome != right.outcome {
             result.divergences.push(
@@ -276,7 +282,18 @@ pub fn compare(
                 right_accounts.get(pubkey.as_str()),
             ) {
                 (Some(a), Some(b)) => {
-                    if a.lamports != b.lamports {
+                    let is_payer = pubkey == &payer;
+                    let left_lamports = if is_payer {
+                        a.lamports.saturating_add(baseline_fees)
+                    } else {
+                        a.lamports
+                    };
+                    let right_lamports = if is_payer {
+                        b.lamports.saturating_add(candidate_fees)
+                    } else {
+                        b.lamports
+                    };
+                    if left_lamports != right_lamports {
                         result.divergences.push(
                             Divergence::new(
                                 DivergenceKind::Lamports,
@@ -284,7 +301,11 @@ pub fn compare(
                                 b.lamports.to_string(),
                             )
                             .at_step(index)
-                            .for_account(label.clone()),
+                            .for_account(label.clone())
+                            .with_detail(format!(
+                                "fee-adjusted {} vs {}; cumulative baseline fee {baseline_fees}, candidate fee {candidate_fees}",
+                                left_lamports, right_lamports
+                            )),
                         );
                     }
                     if a.owner != b.owner {
@@ -345,7 +366,35 @@ pub fn compare(
 }
 
 fn normalize_logs(logs: &[String]) -> Vec<String> {
-    logs.iter().map(|log| log.trim_end().to_string()).collect()
+    logs.iter().filter_map(|log| normalize_log(log)).collect()
+}
+
+/// Remove runtime framing and keep program output.
+///
+/// Agave emits `Program <id> invoke [1]`, `Program <id> consumed ...`,
+/// `Program <id> success`, and `Program <id> failed: ...` around the program's
+/// own output. An instruction-level VM does not. The framing is not part of the
+/// program, so it is dropped. A `Program log:` prefix is stripped so a raw
+/// message and an Agave-framed message compare equal.
+fn normalize_log(log: &str) -> Option<String> {
+    let line = log.trim_end();
+    if let Some(rest) = line.strip_prefix("Program log: ") {
+        return Some(rest.to_string());
+    }
+    if let Some(rest) = line.strip_prefix("Program ") {
+        if let Some((_, message)) = rest.split_once(" log: ") {
+            return Some(message.to_string());
+        }
+        if rest.contains(" invoke [")
+            || rest.contains(" consumed ")
+            || rest.ends_with(" success")
+            || rest.contains(" failed:")
+            || rest.starts_with("return:")
+        {
+            return None;
+        }
+    }
+    Some(line.to_string())
 }
 
 fn outcome_label(outcome: &Outcome) -> String {
@@ -463,6 +512,7 @@ is_writable = true
             outcome: Outcome::Success,
             logs: vec!["Program log: ok".to_string()],
             compute_units: Some(100),
+            fee: None,
             return_data: vec![],
             accounts,
         }
@@ -598,6 +648,54 @@ is_writable = true
             },
         );
         assert!(relaxed.passed());
+    }
+
+    #[test]
+    fn runtime_framing_is_not_program_output() {
+        let fixture = fixture();
+        let mut left = vec![observation(base_accounts(&fixture))];
+        left[0].logs = vec![
+            "Program 4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz invoke [1]".to_string(),
+            "Program 4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz consumed 50 of 200000 compute units".to_string(),
+            "Program log: counter ok".to_string(),
+            "Program 4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz success".to_string(),
+        ];
+        let mut right = vec![observation(base_accounts(&fixture))];
+        right[0].logs = vec!["counter ok".to_string()];
+        let result = compare(&fixture, &left, &right, CompareConfig::default());
+        assert!(result.passed());
+    }
+
+    #[test]
+    fn cumulative_payer_fees_are_added_back_before_comparing_lamports() {
+        let fixture = fixture();
+        let payer = fixture.payer.to_string();
+
+        let mut left = vec![observation(base_accounts(&fixture)); 2];
+        left[0].fee = Some(5_000);
+        left[1].fee = Some(5_000);
+        for account in &mut left[0].accounts {
+            if account.pubkey == payer {
+                account.lamports = 1_000_000 - 5_000;
+            }
+        }
+        for account in &mut left[1].accounts {
+            if account.pubkey == payer {
+                account.lamports = 1_000_000 - 10_000;
+            }
+        }
+
+        let mut right = vec![observation(base_accounts(&fixture)); 2];
+        for step in &mut right {
+            for account in &mut step.accounts {
+                if account.pubkey == payer {
+                    account.lamports = 1_000_000;
+                }
+            }
+        }
+
+        let result = compare(&fixture, &left, &right, CompareConfig::default());
+        assert!(result.passed());
     }
 
     #[test]

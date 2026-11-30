@@ -44,6 +44,13 @@ pub struct StepObservation {
     pub logs: Vec<String>,
     #[serde(default)]
     pub compute_units: Option<u64>,
+    /// Transaction fee charged by a transaction-level backend, if any.
+    ///
+    /// Instruction-level backends omit this. The comparator adds the fee back to
+    /// the payer's post-state before comparing lamports, so a fee is not reported
+    /// as a program divergence.
+    #[serde(default)]
+    pub fee: Option<u64>,
     #[serde(default, with = "hex_bytes")]
     pub return_data: Vec<u8>,
     #[serde(default)]
@@ -56,6 +63,7 @@ impl StepObservation {
             outcome,
             logs: Vec::new(),
             compute_units: None,
+            fee: None,
             return_data: Vec::new(),
             accounts: Vec::new(),
         }
@@ -149,6 +157,7 @@ mod tests {
             outcome: Outcome::Custom { code: 6001 },
             logs: vec!["Program log: nope".to_string()],
             compute_units: Some(42),
+            fee: Some(5_000),
             return_data: vec![0, 1, 2],
             accounts: vec![AccountObservation {
                 pubkey: "11111111111111111111111111111111".to_string(),
