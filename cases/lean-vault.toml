@@ -1,0 +1,49 @@
+schema_version = 1
+name = "lean/vault"
+description = "Examples.Vault from lean-svm transfers lamports from a program-owned vault."
+payer = "authority"
+
+[[programs]]
+name = "lean-vault"
+id = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+path = "../programs/lean-examples/vault.so"
+sha256 = "5d882ab960f2a664937023f091ecb1171553157b9c5d06d79afd320ee1501bba"
+
+[[accounts]]
+name = "authority"
+signer_seed = "vault-authority"
+lamports = 10_000_000_000
+
+[[accounts]]
+name = "vault"
+signer_seed = "vault-account"
+lamports = 5_000_000_000
+owner = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+data = "hex:def4dfe3684b371b98c85e743b4aeecffc65752d717caabd518ebb7ba423c6b1"
+
+[[accounts]]
+name = "destination"
+signer_seed = "vault-destination"
+lamports = 1_000_000
+
+[[steps]]
+program = "lean-vault"
+data = "hex:00e1f50500000000"
+
+[[steps.accounts]]
+account = "authority"
+is_signer = true
+is_writable = false
+
+[[steps.accounts]]
+account = "vault"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "destination"
+is_signer = false
+is_writable = true
+
+[expect]
+max_compute_units = 200_000

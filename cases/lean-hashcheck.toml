@@ -1,0 +1,33 @@
+schema_version = 1
+name = "lean/hashcheck"
+description = "Examples.HashCheck from lean-svm hashes instruction data and writes the clock slot."
+payer = "payer"
+
+[[programs]]
+name = "lean-hashcheck"
+id = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+path = "../programs/lean-examples/hashcheck.so"
+sha256 = "aabbcc9f9466092f071cd6140099397e01d43f2ab59ab23e2be4e9cba25d9bf3"
+
+[[accounts]]
+name = "payer"
+signer_seed = "hashcheck-payer"
+lamports = 1_000_000_000
+
+[[accounts]]
+name = "state"
+signer_seed = "hashcheck-state"
+lamports = 1_000_000
+owner = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+data = "hex:00000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[steps]]
+program = "lean-hashcheck"
+data = "utf8:hello"
+
+[[steps.accounts]]
+account = "state"
+is_writable = true
+
+[expect]
+max_compute_units = 200_000
