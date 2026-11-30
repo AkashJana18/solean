@@ -102,45 +102,25 @@ and instruction data. It is the same JSON that `cmd:<path>` writes to stdin.
 
 ## Adapter shape
 
-A qedsvm adapter is roughly:
+The working implementation is
+[`adapters/qedsvm-adapter/src/main.rs`](../adapters/qedsvm-adapter/src/main.rs).
+It is the reference for a new adapter. The flow is:
 
-```rust,ignore
-use std::io::{self, Read, Write};
-use qedsvm::SVM;
+1. Parse the request and check `schema_version`.
+2. Register every non-builtin program with its ELF bytes.
+3. Seed every declared account into a mutable account map.
+4. For each step, build the instruction and pass the step's accounts to the VM.
+5. Replace the account map entries from the VM's resulting accounts.
+6. Snapshot every request account, sorted by pubkey.
+7. Serialize one step observation per request step.
 
-fn main() -> anyhow::Result<()> {
-    let mut raw = String::new();
-    io::stdin().read_to_string(&mut raw)?;
-    let request: solean::backends::cmd::CmdRequest = serde_json::from_str(&raw)?;
+The qedsvm adapter also has a `build.rs` that calls `qedsvm-buildscript` to emit
+the Lean link arguments. Cargo does not propagate link arguments from a
+dependency, so a downstream binary must emit them itself. If you wrap a VM with a
+similar native runtime, check whether it needs the same treatment.
 
-    let mut svm = SVM::default();
-    for program in &request.programs {
-        if program.builtin {
-            continue;
-        }
-        let path = program.path.as_ref().expect("non-builtin program path");
-        svm.add_program(&program.id.parse()?, &std::fs::read(path)?);
-    }
-    for account in &request.accounts {
-        svm.set_account(account.pubkey.parse()?, account.into());
-    }
-
-    let mut steps = Vec::new();
-    for step in &request.steps {
-        let result = svm.process_instruction(step.into())?;
-        steps.push(result.into());
-    }
-
-    serde_json::to_writer(io::stdout(), &solean::backends::cmd::CmdResponse {
-        schema_version: 1,
-        steps,
-    })?;
-    Ok(())
-}
-```
-
-The conversions in that sketch are yours to write. The harness only depends on
-the JSON shape.
+The harness only depends on the JSON shape, not on the adapter's language or
+dependencies.
 
 ## Testing an adapter
 

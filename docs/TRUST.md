@@ -11,10 +11,11 @@ For each step:
 - the outcome class: success, a custom program error code, a VM error, or a
   backend error;
 - return data;
-- program logs, unless disabled;
+- program logs after runtime framing is removed, unless disabled;
 - compute units, with an optional tolerance;
 - every account in the watch set: presence, lamports, owner, executable flag, and
-  data bytes.
+  data bytes;
+- payer lamports after the cumulative transaction fee is added back on each side.
 
 The watch set is the union of declared accounts and accounts referenced by a
 step. Internal sysvars, fee accounts, and loader accounts are not compared.
@@ -90,8 +91,11 @@ The JSON report is the artifact to archive. The human report is a convenience.
 
 - CU accounting can differ between Agave releases. Use an explicit tolerance and
   record it.
-- Log normalization only trims trailing whitespace. It does not normalize
-  addresses, timestamps, or program-specific text.
+- Log normalization removes known runtime framing and the `Program log:` prefix.
+  It does not normalize addresses, timestamps, or program-specific text.
+- The fee adjustment assumes the fixture payer is the transaction fee payer. A
+  case with a different fee payer needs a dedicated field before it can rely on
+  this normalization.
 - The watch set excludes accounts not named by the case. A program that mutates an
   undeclared account will not be caught.
 - The process protocol trusts the adapter to report its own compute units and

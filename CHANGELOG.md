@@ -26,6 +26,9 @@ Keep a Changelog, and the project follows semantic versioning once it reaches
 - Lean 4 counter fixture compiled by `lean-svm` at commit `1f8b057` on Lean
   4.36.0, exercised across five transitions on Agave.
 - qedsvm adapter source and pinned build script.
+- First cross-implementation run: Agave and qedsvm agree on the Lean counter
+  across five transitions, including two failure paths, after runtime log
+  framing and cumulative payer fees are normalized.
 - CI for formatting, clippy, docs, tests, release build, and prose checks.
 - Specification, trust model, adapter guide, grant scope, contribution policy,
   and security policy.

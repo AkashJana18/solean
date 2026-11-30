@@ -40,12 +40,16 @@ picked.
   unknown instruction, executed through the harness.
 - A Lean 4 counter compiled by `lean-svm` at commit `1f8b057` to sBPF v3, with
   five transitions executed on Agave and checked into the corpus.
+- A working qedsvm adapter and the first cross-implementation pass: Agave and
+  qedsvm agree on the Lean counter across all five steps, including two failure
+  paths, after log-framing and cumulative-fee normalization.
 - A test suite covering the parser, comparator, reports, generator, shrinker,
   corpus runner, LiteSVM backend, protocol adapter, and CLI.
 
 ## What is missing
 
-1. A real `qedsvm` adapter and a pinned corpus of Lean programs.
+1. A pinned corpus of the remaining Lean examples and `percolator-lean`. One
+   Lean program and the qedsvm adapter are already integrated.
 2. A nightly corpus with a published pass rate and divergence list.
 3. A trust report that records the Lean toolchain, compiler commit, program
    hashes, and the exact proof boundary.

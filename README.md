@@ -19,8 +19,12 @@ how that gap gets measured instead of assumed.
 Version 0.1.0. The differential harness, LiteSVM baseline, process protocol,
 generator, shrinker, corpus runner, and reports are working and tested. The
 repository includes a Lean 4 counter compiled by `lean-svm` at commit `1f8b057`
-and executed through the harness. A real `qedsvm` adapter is the next milestone.
-Read `SPEC.md` for the contract and the trust boundary.
+and a qedsvm adapter.
+
+The first cross-implementation run passes: Agave and qedsvm agree on the Lean
+counter across five transitions, including two failure paths, after documented
+log-framing and cumulative-fee normalization. See `docs/FINDINGS.md`. Read
+`SPEC.md` for the contract and the trust boundary.
 
 ## Quick start
 
@@ -197,6 +201,7 @@ tests/                   end-to-end tests
 - `SPEC.md`: schema, protocol, comparison semantics, milestones
 - `docs/TRUST.md`: what a pass means and what stays trusted
 - `docs/CASES.md`: the checked-in corpus and how to add a case
+- `docs/FINDINGS.md`: conformance results and the first Agave versus qedsvm run
 - `docs/ADAPTERS.md`: how to wrap a VM in the batch protocol
 - `docs/GRANT.md`: scoped grant proposal and milestones
 - `CONTRIBUTING.md`: setup, checks, and how to report a divergence

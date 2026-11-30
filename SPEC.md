@@ -232,11 +232,18 @@ For each step, compare in this order:
 1. **Outcome**: success versus success, custom versus custom with equal code, or
    vm versus vm with equal normalized name. A different class is a divergence.
 2. **Return data**: exact bytes.
-3. **Logs**: exact after a documented normalization that trims trailing
-   whitespace. Log comparison can be disabled per run.
+3. **Logs**: program output after a documented normalization. Trailing whitespace
+   is trimmed, runtime framing such as `Program <id> invoke [1]`,
+   `Program <id> consumed ...`, `Program <id> success`, and
+   `Program <id> failed: ...` is removed, and a `Program log:` prefix is
+   stripped. Log comparison can be disabled per run.
 4. **Compute units**: exact by default. A run can set `cu_tolerance`; any delta
    above the tolerance is a divergence, and any delta within it is recorded as an
    observation, not a failure.
+5. **Payer fees**: a transaction-level backend charges a fee from the payer and an
+   instruction-level backend does not. The comparator adds the cumulative fee
+   reported by each backend back to the payer on that side before comparing
+   lamports. A transaction fee is not a program divergence.
 
 After the last step, compare every account in the watch set:
 
