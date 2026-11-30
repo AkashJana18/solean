@@ -15,9 +15,10 @@ how that gap gets measured instead of assumed.
 ## Status
 
 Version 0.1.0. The differential harness, LiteSVM baseline, process protocol,
-generator, shrinker, and reports are working and tested. Real `qedsvm` and
-`lean-svm` adapters are the next milestone. Read `SPEC.md` for the contract and
-the trust boundary.
+generator, shrinker, corpus runner, and reports are working and tested. The
+repository includes a Lean 4 counter compiled by `lean-svm` at commit `1f8b057`
+and executed through the harness. A real `qedsvm` adapter is the next milestone.
+Read `SPEC.md` for the contract and the trust boundary.
 
 ## Quick start
 
@@ -180,6 +181,8 @@ src/shrink.rs            case minimizer
 src/runner.rs            orchestration
 src/main.rs              CLI
 cases/                   checked-in example cases
+programs/counter/        hand-written Rust sBPF v3 fixture
+programs/lean-counter/   Lean 4 counter compiled by lean-svm
 tests/                   end-to-end tests
 ```
 
@@ -188,6 +191,7 @@ tests/                   end-to-end tests
 - `SPEC.md`: schema, protocol, comparison semantics, milestones
 - `docs/TRUST.md`: what a pass means and what stays trusted
 - `docs/ADAPTERS.md`: how to wrap a VM in the batch protocol
+- `docs/GRANT.md`: scoped grant proposal and milestones
 - `CONTRIBUTING.md`: setup, checks, and how to report a divergence
 - `SECURITY.md`: scope and private reporting
 
@@ -214,6 +218,11 @@ the format required for new deployments and upgrades under SIMD-0500.
 The ecosystem has compilers, models, and proofs. It does not have an independent,
 reproducible way to compare a compiled artifact's behavior with Agave on inputs
 nobody hand picked. That is the gap this project fills.
+
+The `cases/lean-counter.toml` fixture is a small but real example: a Lean 4
+counter compiled to sBPF v3 by `lean-svm` at commit `1f8b057`, then executed on
+Agave through LiteSVM across increment, add, a rejected signer check, init, and an
+unknown instruction.
 
 ## License
 

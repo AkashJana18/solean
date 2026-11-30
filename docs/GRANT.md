@@ -1,0 +1,126 @@
+# Grant scope: independent release qualification for Lean on Solana
+
+Status: draft. This document describes a scoped grant proposal for the `solean`
+repository. It is not a claim that the work is complete.
+
+## Summary
+
+`solean` is an independent differential conformance harness for Lean-on-Solana
+artifacts. It executes the same scenario on Agave and a second SVM, then reports
+every behavioral divergence with a minimized reproduction. The first milestone is
+a working adapter for `qedsvm` and a pinned corpus of Lean programs, so a Lean
+compiler change can be qualified with evidence instead of a self-reported test
+run.
+
+## Why now
+
+- `lean-svm` shipped on 2026-11-25 with 107 compiler theorems and an explicit
+  "not audited, research only" warning.
+- `lean-svm-jit` reported all 436 official sBPF tests passing on 2026-11-29.
+- `qedsvm` provides an independent Lean model of the VM, and `solanalib` provides
+  shared runtime models.
+- SIMD-0500 makes sBPF v3 the only format accepted for new deployments and
+  upgrades, so every team is rebuilding and needs equivalence evidence.
+
+The ecosystem has compilers, models, and proofs. It does not have a public,
+reproducible way to compare a compiled artifact with Agave on inputs nobody hand
+picked.
+
+## What already works
+
+- Versioned TOML case format with strict validation and program hash pinning.
+- LiteSVM baseline, which embeds Agave 4.3.2.
+- Out-of-process backend protocol for qedsvm or a Lean runner.
+- Divergence classification for outcomes, logs, compute units, return data, and
+  watched accounts.
+- Deterministic JSON and human reports with an explicit trust boundary.
+- Seeded generator and a shrinker that minimizes a failing case.
+- Corpus runs with per-case reports and CI-friendly exit codes.
+- A custom sBPF v3 fixture that mutates account data, returns data, and rejects an
+  unknown instruction, executed through the harness.
+- A Lean 4 counter compiled by `lean-svm` at commit `1f8b057` to sBPF v3, with
+  five transitions executed on Agave and checked into the corpus.
+- A test suite covering the parser, comparator, reports, generator, shrinker,
+  corpus runner, LiteSVM backend, protocol adapter, and CLI.
+
+## What is missing
+
+1. A real `qedsvm` adapter and a pinned corpus of Lean programs.
+2. A nightly corpus with a published pass rate and divergence list.
+3. A trust report that records the Lean toolchain, compiler commit, program
+   hashes, and the exact proof boundary.
+4. A reproducible build attestation tied to `solana-verify`.
+
+## Milestones
+
+### Milestone 1: real adapters (4 weeks)
+
+- Implement the `qedsvm` batch adapter against a pinned commit.
+- Add a corpus of the eight `lean-svm` examples and `percolator-lean`.
+- Publish the first conformance report with hashes and versions.
+- Triage every divergence and file upstream issues with minimized cases.
+
+Deliverable: `qedsvm` adapter, corpus, and a public report.
+
+### Milestone 2: continuous corpus (4 weeks)
+
+- Expand the generator to cover CPIs, PDAs, account resizing, and Token-2022.
+- Run at least 1,000 cases per night against the pinned corpus.
+- Publish a dashboard with pass rate, divergence classes, and time to triage.
+- Add a CI gate that blocks a `lean-svm` release on a new divergence.
+
+Deliverable: nightly corpus, dashboard, and CI integration.
+
+### Milestone 3: release qualification pack (4 weeks)
+
+- Write the trust report: Lean kernel, compiler passes, linker, loader, syscall
+  models, and the assumptions behind each.
+- Add reproducible build attestations and `solana-verify` integration.
+- Onboard one external protocol team and one auditor.
+- Publish an audit-ready pack that a third party can reproduce from a commit.
+
+Deliverable: trust report, attestation, and two external reproductions.
+
+## Budget
+
+| Milestone | Duration | Request |
+| --- | --- | --- |
+| 1 | 4 weeks | $15,000 |
+| 2 | 4 weeks | $15,000 |
+| 3 | 4 weeks | $15,000 |
+| Total | 12 weeks | $45,000 |
+
+The request covers one engineer and test infrastructure. The work is Apache-2.0
+and public from the first commit. A smaller first check for milestone 1 is
+acceptable and preferred.
+
+## Success metrics
+
+- Number of Lean programs covered by the corpus.
+- Number of divergences found and confirmed by upstream maintainers.
+- Number of divergences closed.
+- Pass rate on the pinned corpus over time.
+- Number of external teams running the harness in CI.
+- Number of reports reproduced by a third party from the recorded hashes.
+
+## Why this team
+
+The repository already contains the harness, tests, protocol, generator, shrinker,
+corpus runner, and a real sBPF v3 fixture. The proposal is a scoped extension of
+working code, not a plan to start from zero.
+
+## Risks
+
+| Risk | Mitigation |
+| --- | --- |
+| `lean-svm` changes daily | Pin commits and adapters; do not fork the compiler |
+| qedsvm coverage is path scoped | Use it as one oracle; Agave remains the baseline |
+| CU accounting differs by release | Record versions and require an explicit tolerance |
+| A green run creates false confidence | Publish the trust boundary with every report |
+| Scope grows into compiler work | Keep compiler changes upstream and out of this repo |
+
+## Ask
+
+Fund milestone 1 only. A 30-minute technical call is enough to agree on the
+adapter surface and the first corpus. The result is a public report that shows
+whether a Lean artifact agrees with Agave, with every assumption written down.

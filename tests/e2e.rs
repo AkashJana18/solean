@@ -114,7 +114,7 @@ fn a_corpus_run_summarizes_every_case() {
 
     let json = fs::read_to_string(summary).unwrap();
     assert!(json.contains("\"failed\": 0"));
-    assert!(json.contains("\"passed\": 3"));
+    assert!(json.contains("\"passed\": 4"));
 }
 
 #[test]
@@ -173,6 +173,24 @@ fn a_custom_sbpf_program_agrees_with_itself() {
         .assert()
         .success()
         .stdout(predicate::str::contains("steps: 4 executed"))
+        .stdout(predicate::str::contains("verdict: PASS"));
+}
+
+#[test]
+fn a_lean_compiled_program_agrees_with_agave() {
+    solean()
+        .args([
+            "run",
+            "--case",
+            "cases/lean-counter.toml",
+            "--baseline",
+            "litesvm",
+            "--candidate",
+            "litesvm",
+        ])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("steps: 5 executed"))
         .stdout(predicate::str::contains("verdict: PASS"));
 }
 
