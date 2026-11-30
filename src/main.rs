@@ -1,3 +1,4 @@
+use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -10,6 +11,7 @@ use solean::backends::litesvm::LiteSvmBackend;
 use solean::backends::perturb::{PerturbBackend, PerturbMode};
 use solean::case::Case;
 use solean::compare::CompareConfig;
+use solean::generate::{generate, write_cases, GenConfig, GenProfile};
 use solean::runner::run;
 
 #[derive(Debug, Parser)]
@@ -30,6 +32,12 @@ enum Command {
     Run(RunArgs),
     /// Parse and resolve a case without executing it.
     Validate(ValidateArgs),
+    /// Generate deterministic cases from a seed.
+    Generate(GenerateArgs),
+    /// Minimize a failing case while it keeps failing.
+    Shrink(ShrinkArgs),
+    /// Report which toolchain pieces are available.
+    Doctor,
     /// Read a backend-protocol request and write a synthetic response.
     #[command(name = "__mock-backend", hide = true)]
     MockBackend(MockArgs),
@@ -83,6 +91,53 @@ struct ValidateArgs {
 }
 
 #[derive(Debug, clap::Args)]
+struct GenerateArgs {
+    /// Deterministic seed.
+    #[arg(long, default_value_t = 0)]
+    seed: u64,
+    /// Number of cases to generate.
+    #[arg(long, default_value_t = 10)]
+    count: usize,
+    /// system-transfer or system-edge.
+    #[arg(long, default_value = "system-transfer")]
+    profile: String,
+    /// Directory to write cases into.
+    #[arg(long)]
+    out: PathBuf,
+}
+
+#[derive(Debug, clap::Args)]
+struct ShrinkArgs {
+    /// Path to the failing case TOML.
+    #[arg(long)]
+    case: PathBuf,
+    /// Baseline backend: litesvm, perturb:<mode>, or cmd:<path>.
+    #[arg(long, default_value = "litesvm")]
+    baseline: String,
+    /// Candidate backend: litesvm, perturb:<mode>, or cmd:<path>.
+    #[arg(long)]
+    candidate: String,
+    /// Extra argument passed to the baseline command, repeatable.
+    #[arg(long = "baseline-arg", allow_hyphen_values = true)]
+    baseline_args: Vec<String>,
+    /// Extra argument passed to the candidate command, repeatable.
+    #[arg(long = "candidate-arg", allow_hyphen_values = true)]
+    candidate_args: Vec<String>,
+    /// Write the minimized case to this path.
+    #[arg(long)]
+    out: PathBuf,
+    /// Compute-unit difference treated as acceptable.
+    #[arg(long)]
+    cu_tolerance: Option<u64>,
+    /// Do not compare program logs.
+    #[arg(long)]
+    ignore_logs: bool,
+    /// Do not compare compute units.
+    #[arg(long)]
+    ignore_cu: bool,
+}
+
+#[derive(Debug, clap::Args)]
 struct MockArgs {
     /// pass, lamports, data, cu, error, or drop.
     #[arg(long, default_value = "pass")]
@@ -111,6 +166,9 @@ fn dispatch() -> Result<ExitCode> {
     match Cli::parse().command {
         Command::Run(args) => run_command(args),
         Command::Validate(args) => validate_command(args),
+        Command::Generate(args) => generate_command(args),
+        Command::Shrink(args) => shrink_command(args),
+        Command::Doctor => doctor_command(),
         Command::MockBackend(args) => mock_backend_command(args),
     }
 }
@@ -178,6 +236,102 @@ fn validate_command(args: ValidateArgs) -> Result<ExitCode> {
     println!("accounts: {}", fixture.accounts.len());
     println!("steps: {}", fixture.steps.len());
     println!("watched accounts: {}", fixture.watch.len());
+    Ok(ExitCode::SUCCESS)
+}
+
+fn generate_command(args: GenerateArgs) -> Result<ExitCode> {
+    let profile = GenProfile::parse(&args.profile)
+        .ok_or_else(|| anyhow::anyhow!("unknown profile {:?}", args.profile))?;
+    let cases = generate(GenConfig {
+        seed: args.seed,
+        count: args.count,
+        profile,
+    });
+    let written = write_cases(&args.out, &cases)
+        .with_context(|| format!("failed to write cases to {}", args.out.display()))?;
+    println!(
+        "wrote {} case(s) to {} (seed {}, profile {})",
+        written.len(),
+        args.out.display(),
+        args.seed,
+        profile.as_str()
+    );
+    Ok(ExitCode::SUCCESS)
+}
+
+fn shrink_command(args: ShrinkArgs) -> Result<ExitCode> {
+    let case = Case::load(&args.case)
+        .with_context(|| format!("failed to load case {}", args.case.display()))?;
+    let base_dir = args.case.parent().unwrap_or_else(|| Path::new("."));
+    let fixture = case
+        .prepare(base_dir)
+        .with_context(|| format!("failed to prepare case {}", args.case.display()))?;
+    let config = CompareConfig {
+        cu_tolerance: args.cu_tolerance.or(case.expect.cu_tolerance).unwrap_or(0),
+        ignore_logs: args.ignore_logs || case.expect.ignore_logs.unwrap_or(false),
+        ignore_cu: args.ignore_cu,
+    };
+    let baseline = make_backend(&args.baseline, &args.baseline_args)?;
+    let candidate = make_backend(&args.candidate, &args.candidate_args)?;
+
+    let original = run(&fixture, baseline.as_ref(), candidate.as_ref(), config)
+        .with_context(|| format!("run failed for {}", fixture.case_name))?;
+    if original.verdict.passed {
+        bail!(
+            "case {} passes on the selected backends; nothing to shrink",
+            fixture.case_name
+        );
+    }
+
+    let minimized = solean::shrink::shrink(&case, |candidate_case| {
+        match candidate_case.prepare(base_dir) {
+            Ok(candidate_fixture) => run(
+                &candidate_fixture,
+                baseline.as_ref(),
+                candidate.as_ref(),
+                config,
+            )
+            .map(|report| !report.verdict.passed)
+            .unwrap_or(false),
+            Err(_) => false,
+        }
+    })
+    .with_context(|| format!("failed to shrink {}", fixture.case_name))?;
+
+    if let Some(parent) = args.out.parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent)
+                .with_context(|| format!("failed to create {}", parent.display()))?;
+        }
+    }
+    let raw = toml::to_string_pretty(&minimized).context("failed to serialize minimized case")?;
+    fs::write(&args.out, raw).with_context(|| format!("failed to write {}", args.out.display()))?;
+
+    println!(
+        "minimized {} -> {} step(s), {} account(s), {} program(s); wrote {}",
+        fixture.case_name,
+        minimized.steps.len(),
+        minimized.accounts.len(),
+        minimized.programs.len(),
+        args.out.display()
+    );
+
+    let minimized_fixture = minimized
+        .prepare(base_dir)
+        .context("minimized case no longer prepares")?;
+    let report = run(
+        &minimized_fixture,
+        baseline.as_ref(),
+        candidate.as_ref(),
+        config,
+    )
+    .context("minimized case no longer runs")?;
+    print!("{}", report.render_human());
+    Ok(ExitCode::SUCCESS)
+}
+
+fn doctor_command() -> Result<ExitCode> {
+    print!("{}", solean::doctor::render(&solean::doctor::checks()));
     Ok(ExitCode::SUCCESS)
 }
 

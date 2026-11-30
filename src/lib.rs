@@ -7,8 +7,11 @@ pub mod backend;
 pub mod backends;
 pub mod case;
 pub mod compare;
+pub mod doctor;
+pub mod generate;
 pub mod report;
 pub mod runner;
+pub mod shrink;
 
 /// The JSON and TOML schema version understood by this build.
 pub const SCHEMA_VERSION: u32 = 1;

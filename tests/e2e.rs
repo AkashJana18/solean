@@ -120,6 +120,125 @@ fn malformed_cases_exit_with_an_error_code() {
 }
 
 #[test]
+fn generated_cases_are_reproducible_and_runnable() {
+    let first = tempfile::tempdir().unwrap();
+    let second = tempfile::tempdir().unwrap();
+
+    for dir in [first.path(), second.path()] {
+        solean()
+            .args([
+                "generate",
+                "--seed",
+                "42",
+                "--count",
+                "3",
+                "--out",
+                dir.to_str().unwrap(),
+            ])
+            .assert()
+            .success()
+            .stdout(predicate::str::contains("wrote 3 case(s)"));
+    }
+
+    let mut first_files: Vec<_> = fs::read_dir(first.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .collect();
+    let mut second_files: Vec<_> = fs::read_dir(second.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .collect();
+    first_files.sort();
+    second_files.sort();
+    assert_eq!(first_files.len(), 3);
+    for (a, b) in first_files.iter().zip(second_files.iter()) {
+        assert_eq!(
+            fs::read_to_string(a).unwrap(),
+            fs::read_to_string(b).unwrap()
+        );
+    }
+
+    solean()
+        .args([
+            "run",
+            "--case",
+            first_files[0].to_str().unwrap(),
+            "--baseline",
+            "litesvm",
+            "--candidate",
+            "litesvm",
+        ])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("verdict: PASS"));
+}
+
+#[test]
+fn a_failing_case_can_be_minimized() {
+    let dir = tempfile::tempdir().unwrap();
+    solean()
+        .args([
+            "generate",
+            "--seed",
+            "42",
+            "--count",
+            "2",
+            "--out",
+            dir.path().to_str().unwrap(),
+        ])
+        .assert()
+        .success();
+
+    let mut cases: Vec<_> = fs::read_dir(dir.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .collect();
+    cases.sort();
+    let minimized = dir.path().join("minimized.toml");
+
+    solean()
+        .args([
+            "shrink",
+            "--case",
+            cases[0].to_str().unwrap(),
+            "--baseline",
+            "litesvm",
+            "--candidate",
+            "perturb:lamports",
+            "--out",
+            minimized.to_str().unwrap(),
+        ])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("minimized"))
+        .stdout(predicate::str::contains("verdict: FAIL"));
+
+    assert!(minimized.exists());
+    solean()
+        .args([
+            "run",
+            "--case",
+            minimized.to_str().unwrap(),
+            "--baseline",
+            "litesvm",
+            "--candidate",
+            "perturb:lamports",
+        ])
+        .assert()
+        .code(1);
+}
+
+#[test]
+fn doctor_reports_the_toolchain() {
+    solean()
+        .arg("doctor")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("tool"))
+        .stdout(predicate::str::contains("cargo"));
+}
+
+#[test]
 fn json_output_is_machine_readable() {
     solean()
         .args([
