@@ -10,6 +10,7 @@ use std::sync::Arc;
 use litesvm::LiteSVM;
 use solana_account::Account;
 use solana_address::Address;
+use solana_clock::Clock;
 use solana_instruction::{AccountMeta, Instruction};
 use solana_instruction_error::InstructionError;
 use solana_keypair::Keypair;
@@ -61,6 +62,16 @@ pub struct LiteSvmSession {
 impl LiteSvmSession {
     pub fn open(fixture: &Fixture) -> Result<Self, BackendError> {
         let mut svm = LiteSVM::new();
+        // Match qedsvm's Mollusk-derived default: slot 1, all other fields zero.
+        // A clock-dependent program would otherwise compare two different
+        // environments instead of two implementations.
+        svm.set_sysvar::<Clock>(&Clock {
+            slot: 1,
+            epoch_start_timestamp: 0,
+            epoch: 0,
+            leader_schedule_epoch: 0,
+            unix_timestamp: 0,
+        });
 
         for program in &fixture.programs {
             if program.builtin {
@@ -149,6 +160,11 @@ impl Session for LiteSvmSession {
             data: step.data.clone(),
         };
 
+        // A repeated instruction with the same accounts and data produces the
+        // same signature. Agave rejects that as AlreadyProcessed. Advance the
+        // blockhash so every step is a distinct transaction, which is what an
+        // instruction-level backend models.
+        self.svm.expire_blockhash();
         let blockhash = self.svm.latest_blockhash();
         let message =
             Message::new_with_blockhash(&[instruction], Some(&self.fixture.payer), &blockhash);
@@ -297,6 +313,78 @@ is_writable = true
             })
             .unwrap();
         assert_eq!(recipient.lamports, 101_000_000);
+    }
+
+    #[test]
+    fn repeated_identical_instructions_are_distinct_transactions() {
+        let data = "hex:0200000000e1f50500000000";
+        let raw = format!(
+            r#"
+schema_version = 1
+name = "litesvm/repeated"
+payer = "payer"
+
+[[programs]]
+name = "system"
+id = "{SYSTEM}"
+builtin = true
+
+[[accounts]]
+name = "payer"
+signer_seed = "payer"
+lamports = 10_000_000_000
+
+[[accounts]]
+name = "recipient"
+signer_seed = "recipient"
+lamports = 1_000_000
+
+[[steps]]
+program = "system"
+data = "{data}"
+
+[[steps.accounts]]
+account = "payer"
+is_signer = true
+is_writable = true
+
+[[steps.accounts]]
+account = "recipient"
+is_writable = true
+
+[[steps]]
+program = "system"
+data = "{data}"
+
+[[steps.accounts]]
+account = "payer"
+is_signer = true
+is_writable = true
+
+[[steps.accounts]]
+account = "recipient"
+is_writable = true
+"#
+        );
+        let case = Case::from_toml_str(&raw).unwrap();
+        let fixture = case.prepare(".").unwrap();
+        let mut session = LiteSvmBackend::new().open_session(&fixture).unwrap();
+        let first = session.execute(&fixture.steps[0], 0).unwrap();
+        let second = session.execute(&fixture.steps[1], 1).unwrap();
+        assert_eq!(first.outcome, Outcome::Success);
+        assert_eq!(second.outcome, Outcome::Success);
+
+        let recipient = second
+            .accounts
+            .iter()
+            .find(|a| {
+                a.pubkey
+                    == crate::case::derive_keypair("recipient")
+                        .pubkey()
+                        .to_string()
+            })
+            .unwrap();
+        assert_eq!(recipient.lamports, 201_000_000);
     }
 
     #[test]
