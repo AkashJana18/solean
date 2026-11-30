@@ -196,6 +196,7 @@ tests/                   end-to-end tests
 
 - `SPEC.md`: schema, protocol, comparison semantics, milestones
 - `docs/TRUST.md`: what a pass means and what stays trusted
+- `docs/CASES.md`: the checked-in corpus and how to add a case
 - `docs/ADAPTERS.md`: how to wrap a VM in the batch protocol
 - `docs/GRANT.md`: scoped grant proposal and milestones
 - `CONTRIBUTING.md`: setup, checks, and how to report a divergence

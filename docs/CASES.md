@@ -1,0 +1,37 @@
+# Case library
+
+Every case is a TOML file under `cases/`. Each one is designed to be small enough
+to debug by hand and specific enough to catch a regression.
+
+| Case | Program | Steps | What it covers |
+| --- | --- | --- | --- |
+| `system-transfer.toml` | Builtin System | 1 | Lamport transfer, account creation, fee payer |
+| `system-transfer-insufficient.toml` | Builtin System | 1 | A failed transfer with the same account set |
+| `counter-increment.toml` | Rust sBPF v3 | 4 | Account data mutation, return data, invalid instruction |
+| `lean-counter.toml` | Lean sBPF v3 | 5 | Increment, add, signer rejection, init, invalid instruction |
+
+## Program provenance
+
+- `programs/counter/counter.so` is the hand-written Rust fixture. Build it with
+  `programs/counter/build.sh`.
+- `programs/lean-counter/counter.so` is `Examples.Counter` from `lean-svm` at
+  commit `1f8b057`. Build it with `programs/lean-counter/build.sh`.
+
+Both binaries are checked in with pinned SHA-256 digests so CI does not need a
+Solana or Lean toolchain. Rebuilding a fixture requires updating the digest in
+the corresponding case, which is deliberate: a stale binary cannot silently
+change a test.
+
+## Generated cases
+
+`solean generate` writes `system-transfer` and `system-edge` profiles. Generated
+cases are not checked in. They are reproducible from a seed and are intended for
+volume, not for reviewing a specific behavior.
+
+## Adding a case
+
+1. Start from the closest existing case.
+2. Use named accounts and `signer_seed` only where a signature is required.
+3. Pin the program digest.
+4. Keep the step count small.
+5. Run `cargo run -- validate --case <path>` and then `cargo run -- run`.
