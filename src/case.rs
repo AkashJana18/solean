@@ -723,6 +723,113 @@ program = "system"
     }
 
     #[test]
+    fn rejects_duplicate_account_names() {
+        let raw = minimal(
+            r#"
+[[accounts]]
+name = "payer"
+signer_seed = "payer"
+lamports = 10_000_000_000
+
+[[accounts]]
+name = "payer"
+signer_seed = "other"
+lamports = 1
+"#,
+            r#"
+[[steps]]
+program = "system"
+"#,
+        );
+        let error = Case::from_toml_str(&raw).unwrap_err().to_string();
+        assert!(error.contains("duplicate account name"));
+    }
+
+    #[test]
+    fn rejects_unknown_program() {
+        let raw = minimal(
+            r#"
+[[accounts]]
+name = "payer"
+signer_seed = "payer"
+lamports = 10_000_000_000
+"#,
+            r#"
+[[steps]]
+program = "missing"
+"#,
+        );
+        let error = Case::from_toml_str(&raw).unwrap_err().to_string();
+        assert!(error.contains("unknown program"));
+    }
+
+    #[test]
+    fn verifies_a_pinned_program_hash() {
+        let dir = tempfile::tempdir().unwrap();
+        let program_path = dir.path().join("fixture.so");
+        fs::write(&program_path, b"not really an elf").unwrap();
+        let digest = sha256_hex(b"not really an elf");
+        let raw = format!(
+            r#"
+schema_version = 1
+name = "hash/ok"
+payer = "payer"
+
+[[programs]]
+name = "fixture"
+id = "{SYSTEM}"
+path = "fixture.so"
+sha256 = "{digest}"
+
+[[accounts]]
+name = "payer"
+signer_seed = "payer"
+lamports = 10_000_000_000
+
+[[steps]]
+program = "fixture"
+"#
+        );
+        let case = Case::from_toml_str(&raw).unwrap();
+        let fixture = case.prepare(dir.path()).unwrap();
+        assert_eq!(
+            fixture.programs[0].bytes.as_deref(),
+            Some(&b"not really an elf"[..])
+        );
+    }
+
+    #[test]
+    fn rejects_a_program_hash_mismatch() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("fixture.so"), b"not really an elf").unwrap();
+        let raw = format!(
+            r#"
+schema_version = 1
+name = "hash/bad"
+payer = "payer"
+
+[[programs]]
+name = "fixture"
+id = "{SYSTEM}"
+path = "fixture.so"
+sha256 = "{}"
+
+[[accounts]]
+name = "payer"
+signer_seed = "payer"
+lamports = 10_000_000_000
+
+[[steps]]
+program = "fixture"
+"#,
+            "0".repeat(64)
+        );
+        let case = Case::from_toml_str(&raw).unwrap();
+        let error = case.prepare(dir.path()).unwrap_err().to_string();
+        assert!(error.contains("sha256 mismatch"));
+    }
+
+    #[test]
     fn rejects_unknown_fields() {
         let raw = minimal(
             r#"

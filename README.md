@@ -1,5 +1,7 @@
 # solean
 
+[![CI](https://github.com/AkashJana18/solean/actions/workflows/ci.yml/badge.svg)](https://github.com/AkashJana18/solean/actions/workflows/ci.yml)
+
 Independent differential conformance for Lean-on-Solana artifacts.
 
 `solean` runs the same scenario on two Solana VM implementations and reports every
