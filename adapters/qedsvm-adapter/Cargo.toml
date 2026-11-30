@@ -1,0 +1,26 @@
+[package]
+name = "solean-qedsvm-adapter"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[[bin]]
+name = "solean-qedsvm-adapter"
+path = "src/main.rs"
+
+[build-dependencies]
+qedsvm-buildscript = { path = "../qedsvm-rs/qedsvm-buildscript" }
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+hex = "0.4"
+qedsvm = { path = "../qedsvm-rs" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+solana-account = "4.3"
+solana-instruction = "3.4"
+solana-program-error = "3.0"
+solana-pubkey = "4.2"
