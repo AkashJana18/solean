@@ -5,6 +5,15 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # The Solana crates and LiteSVM must move together. A lone major bump
+      # breaks the type graph, so major upgrades are handled as one change.
+      - dependency-name: "solana-*"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "litesvm"
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: github-actions
     directory: "/"
