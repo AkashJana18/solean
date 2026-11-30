@@ -1,0 +1,57 @@
+schema_version = 1
+name = "counter/increment-and-return"
+description = "A custom sBPF v3 program mutates account data, returns it, and rejects an unknown instruction."
+payer = "payer"
+
+[[programs]]
+name = "counter"
+id = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+path = "../programs/counter/counter.so"
+sha256 = "f276f2d335a57d426fc81d699c6ce6472720eb9dd3eb390fe48370025d184b63"
+
+[[accounts]]
+name = "payer"
+signer_seed = "counter-payer"
+lamports = 10_000_000_000
+
+[[accounts]]
+name = "counter"
+signer_seed = "counter-state"
+lamports = 1_000_000
+owner = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+data = "hex:0000000000000000"
+
+[[steps]]
+program = "counter"
+data = "hex:01"
+
+[[steps.accounts]]
+account = "counter"
+is_writable = true
+
+[[steps]]
+program = "counter"
+data = "hex:02"
+
+[[steps.accounts]]
+account = "counter"
+is_writable = true
+
+[[steps]]
+program = "counter"
+data = "hex:01"
+
+[[steps.accounts]]
+account = "counter"
+is_writable = true
+
+[[steps]]
+program = "counter"
+data = "hex:ff"
+
+[[steps.accounts]]
+account = "counter"
+is_writable = true
+
+[expect]
+max_compute_units = 200_000

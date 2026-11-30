@@ -91,6 +91,24 @@ fn a_process_backend_is_compared_through_the_protocol() {
 }
 
 #[test]
+fn a_custom_sbpf_program_agrees_with_itself() {
+    solean()
+        .args([
+            "run",
+            "--case",
+            "cases/counter-increment.toml",
+            "--baseline",
+            "litesvm",
+            "--candidate",
+            "litesvm",
+        ])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("steps: 4 executed"))
+        .stdout(predicate::str::contains("verdict: PASS"));
+}
+
+#[test]
 fn failure_modes_are_compared_not_treated_as_errors() {
     solean()
         .args([
