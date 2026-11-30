@@ -4,6 +4,30 @@ All notable changes to this project are documented here. The format follows
 Keep a Changelog, and the project follows semantic versioning once it reaches
 1.0.
 
+## 0.2.0 - 2026-12-01
+
+### Added
+
+- `Examples.Noop`, `Examples.Vault`, and `Examples.HashCheck` fixtures from
+  `lean-svm` commit `1f8b057`, with pinned hashes and cases.
+- Corpus path filter for running a subset such as the Lean cases.
+- Four-program Lean corpus pass: Counter, Noop, Vault, and HashCheck all agree
+  between Agave and qedsvm.
+- Archived corpus report at `docs/evidence/lean-corpus-qedsvm.json`.
+
+### Fixed
+
+- Pinned the Agave baseline Clock sysvar to slot 1, matching qedsvm's
+  Mollusk-derived default. `HashCheck` exposed the mismatch.
+- Advanced the blockhash between steps so repeated instructions are distinct
+  transactions instead of `AlreadyProcessed`. The Rust counter exposed the
+  duplicate signature.
+
+### Changed
+
+- Scoped the grant proposal to milestone 1 only and removed the 12-week total.
+- Documented the qedsvm coverage gap for top-level builtin System programs.
+
 ## 0.1.0 - 2026-12-01
 
 ### Added
@@ -25,19 +49,10 @@ Keep a Changelog, and the project follows semantic versioning once it reaches
 - Hand-written Rust sBPF v3 counter fixture.
 - Lean 4 counter fixture compiled by `lean-svm` at commit `1f8b057` on Lean
   4.36.0, exercised across five transitions on Agave.
-- `Examples.Noop`, `Examples.Vault`, and `Examples.HashCheck` fixtures from the
-  same commit, with pinned hashes and cases.
-- Corpus path filter for running a subset such as the Lean cases.
-- Fixed Clock sysvar at slot 1 for the Agave baseline, matching qedsvm's Mollusk
-  default.
-- Blockhash expiry between steps so repeated instructions are distinct
-  transactions instead of `AlreadyProcessed`.
 - qedsvm adapter source and pinned build script.
 - First cross-implementation run: Agave and qedsvm agree on the Lean counter
   across five transitions, including two failure paths, after runtime log
   framing and cumulative payer fees are normalized.
-- Four-program Lean corpus pass: Counter, Noop, Vault, and HashCheck all agree
-  between Agave and qedsvm.
 - CI for formatting, clippy, docs, tests, release build, and prose checks.
 - Specification, trust model, adapter guide, grant scope, contribution policy,
   and security policy.
@@ -48,7 +63,4 @@ Keep a Changelog, and the project follows semantic versioning once it reaches
   Lean toolchain and several minutes.
 - Log comparison does not normalize addresses or timestamps.
 - Reports are not signed.
-- The corpus covers builtin System transfers, four Lean examples, and one Rust
-  counter. The token-heavy Lean examples and `percolator-lean` are not covered.
-- qedsvm's Rust `Svm` does not dispatch the builtin System program as a top-level
-  program, so builtin cases return a backend error with that adapter.
+- The corpus is small and does not cover the full `lean-svm` example set.

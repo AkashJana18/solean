@@ -2,7 +2,7 @@
   "schema_version": 1,
   "tool": {
     "name": "solean",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "case": {
     "name": "lean/counter/transitions",
@@ -24,7 +24,7 @@
   },
   "candidate": {
     "name": "cmd",
-    "version": "/tmp/qedsvm-build/solean-adapter/target/release/solean-qedsvm-adapter"
+    "version": "target/release/qedsvm-adapter"
   },
   "config": {
     "cu_tolerance": 0,

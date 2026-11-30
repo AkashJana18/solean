@@ -16,7 +16,7 @@ how that gap gets measured instead of assumed.
 
 ## Status
 
-Version 0.1.0. The differential harness, LiteSVM baseline, process protocol,
+Version 0.2.0. The differential harness, LiteSVM baseline, process protocol,
 generator, shrinker, corpus runner, and reports are working and tested. The
 repository includes a Lean 4 counter compiled by `lean-svm` at commit `1f8b057`
 and a qedsvm adapter.
@@ -40,7 +40,7 @@ cargo run -- run --case cases/system-transfer.toml \
 A passing run:
 
 ```
-solean 0.1.0
+solean 0.2.0
 case: system/transfer/happy-path (hash 49661ed6...)
 baseline: litesvm 0.18.2 (Agave 4.3.2)
 candidate: litesvm 0.18.2 (Agave 4.3.2)
