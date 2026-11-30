@@ -3920,6 +3920,7 @@ dependencies = [
  "solana-instruction-error",
  "solana-keypair",
  "solana-message",
+ "solana-sdk-ids",
  "solana-signer",
  "solana-system-interface",
  "solana-transaction",
@@ -3929,6 +3930,7 @@ dependencies = [
  "toml",
  "tracing",
  "tracing-subscriber",
+ "wait-timeout",
 ]
 
 [[package]]
