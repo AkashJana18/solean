@@ -183,6 +183,14 @@ cases/                   checked-in example cases
 tests/                   end-to-end tests
 ```
 
+## Documentation
+
+- `SPEC.md`: schema, protocol, comparison semantics, milestones
+- `docs/TRUST.md`: what a pass means and what stays trusted
+- `docs/ADAPTERS.md`: how to wrap a VM in the batch protocol
+- `CONTRIBUTING.md`: setup, checks, and how to report a divergence
+- `SECURITY.md`: scope and private reporting
+
 ## Development
 
 ```bash
