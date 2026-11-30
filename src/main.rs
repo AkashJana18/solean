@@ -99,6 +99,9 @@ struct CorpusArgs {
     /// Directory tree of case TOML files.
     #[arg(long, default_value = "cases")]
     dir: PathBuf,
+    /// Only run paths whose display string contains this text.
+    #[arg(long)]
+    filter: Option<String>,
     /// Baseline backend: litesvm, perturb:<mode>, or cmd:<path>.
     #[arg(long, default_value = "litesvm")]
     baseline: String,
@@ -306,9 +309,14 @@ fn corpus_command(args: CorpusArgs) -> Result<ExitCode> {
         ignore_cu: args.ignore_cu,
     };
 
-    let report =
-        solean::corpus::run_corpus(&args.dir, baseline.as_ref(), candidate.as_ref(), config)
-            .with_context(|| format!("failed to scan corpus {}", args.dir.display()))?;
+    let report = solean::corpus::run_corpus_filtered(
+        &args.dir,
+        args.filter.as_deref(),
+        baseline.as_ref(),
+        candidate.as_ref(),
+        config,
+    )
+    .with_context(|| format!("failed to scan corpus {}", args.dir.display()))?;
 
     if let Some(dir) = &args.out {
         for (index, case) in report.cases.iter().enumerate() {

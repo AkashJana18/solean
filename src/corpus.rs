@@ -133,7 +133,22 @@ pub fn run_corpus(
     candidate: &dyn Backend,
     config: CompareConfig,
 ) -> std::io::Result<CorpusReport> {
-    let paths = discover(root)?;
+    run_corpus_filtered(root, None, baseline, candidate, config)
+}
+
+/// Like [`run_corpus`] but only includes paths whose display string contains
+/// `filter`.
+pub fn run_corpus_filtered(
+    root: impl AsRef<Path>,
+    filter: Option<&str>,
+    baseline: &dyn Backend,
+    candidate: &dyn Backend,
+    config: CompareConfig,
+) -> std::io::Result<CorpusReport> {
+    let paths: Vec<PathBuf> = discover(root)?
+        .into_iter()
+        .filter(|path| filter.is_none_or(|needle| path.to_string_lossy().contains(needle)))
+        .collect();
     let mut cases = Vec::with_capacity(paths.len());
     let mut summary = CorpusSummary {
         total: paths.len(),
@@ -250,6 +265,21 @@ mod tests {
         assert_eq!(report.summary.failed, 0);
         assert!(report.summary.passed >= 3);
         assert_eq!(report.exit_code(), 0);
+    }
+
+    #[test]
+    fn corpus_filter_selects_the_lean_cases() {
+        let report = run_corpus_filtered(
+            "cases",
+            Some("lean"),
+            &LiteSvmBackend::new(),
+            &LiteSvmBackend::new(),
+            CompareConfig::default(),
+        )
+        .unwrap();
+        assert_eq!(report.summary.total, 4);
+        assert_eq!(report.summary.passed, 4);
+        assert_eq!(report.summary.errors, 0);
     }
 
     #[test]
