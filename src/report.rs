@@ -11,7 +11,7 @@ use crate::case::Fixture;
 use crate::compare::{CompareConfig, Comparison, Divergence, ToleratedDelta};
 use crate::{version, SCHEMA_VERSION};
 
-pub const TRUST_BOUNDARY: &str = "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, logs unless ignored, and compute units within tolerance. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space.";
+pub const TRUST_BOUNDARY: &str = "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space.";
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ToolInfo {
