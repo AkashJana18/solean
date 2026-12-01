@@ -782,6 +782,7 @@ impl Case {
 
         let watch = watch
             .into_iter()
+            .filter(|(_, pubkey)| !programs.iter().any(|program| program.id == *pubkey))
             .map(|(name, pubkey)| WatchedAccount { name, pubkey })
             .collect();
 
@@ -1249,5 +1250,34 @@ is_writable = true
         assert_eq!(fixture.watch.len(), 2);
         assert!(fixture.watch.iter().any(|w| w.name == "payer"));
         assert!(fixture.watch.iter().any(|w| w.name.starts_with("@")));
+    }
+
+    #[test]
+    fn watch_set_excludes_program_accounts() {
+        let raw = minimal(
+            r#"
+[[accounts]]
+name = "payer"
+signer_seed = "payer"
+lamports = 10_000_000_000
+"#,
+            r#"
+[[steps]]
+program = "system"
+
+[[steps.accounts]]
+account = "payer"
+is_signer = true
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "11111111111111111111111111111111"
+is_writable = false
+"#,
+        );
+        let case = Case::from_toml_str(&raw).unwrap();
+        let fixture = case.prepare(".").unwrap();
+        assert_eq!(fixture.watch.len(), 1);
+        assert_eq!(fixture.watch[0].name, "payer");
     }
 }

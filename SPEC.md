@@ -77,8 +77,9 @@ recorded configuration. The trust model in section 11 is part of the product.
   classifies as behavioral.
 - **Verdict**: pass or fail for one case across the selected backends.
 - **Watch set**: the accounts the comparator is allowed to compare. It contains
-  declared accounts and accounts referenced by steps, never internal sysvars or
-  fee accounts.
+  declared accounts and accounts referenced by steps, except declared program
+  IDs. Program accounts hold loader state, not program state, and are not
+  behavioral evidence. Internal sysvars and fee accounts are never included.
 
 ## 6. Architecture
 
@@ -167,7 +168,9 @@ Rules:
 - Data uses `hex:`, `base64:`, or `utf8:` prefixes. `""` means empty.
 - A step can set `clock_slot = N` to set the Clock sysvar before execution.
   Omitting it keeps the environment clock, which starts at slot 1.
-- The watch set is the union of declared accounts and step account references.
+- The watch set is the union of declared accounts and step account references,
+  excluding declared program IDs. A program account is loader state, not program
+  state.
 - Unknown fields are rejected.
 
 ## 8. Backend protocol
