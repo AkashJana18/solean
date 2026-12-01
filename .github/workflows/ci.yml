@@ -27,6 +27,44 @@ jobs:
       - run: cargo run --quiet -- build-diff --case build-diff/anchor-vault-v0-v3.toml --baseline-build v0 --candidate-build v3
       - run: cargo build --release
 
+  leanclient:
+    name: leanclient
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Download LeanClient
+        run: |
+          curl -fsSL -o leansol-x86_64-linux \
+            https://github.com/MidTermDev/lean-Solana-client/releases/download/v0.19.0/leansol-x86_64-linux
+          chmod +x leansol-x86_64-linux
+      - name: Adapter unit tests
+        run: python3 -m unittest adapters/leanclient/test_adapter.py -v
+      - name: Build solean
+        run: cargo build
+      - name: LeanClient Noop
+        run: |
+          LEANSOL_BIN=$PWD/leansol-x86_64-linux cargo run --quiet -- run \
+            --case cases/qedsvm/lean-noop.toml \
+            --baseline litesvm \
+            --candidate cmd:python3 \
+            --candidate-arg adapters/leanclient/solean_leansol.py
+      - name: LeanClient Vault
+        run: |
+          LEANSOL_BIN=$PWD/leansol-x86_64-linux cargo run --quiet -- run \
+            --case cases/qedsvm/lean-vault.toml \
+            --baseline litesvm \
+            --candidate cmd:python3 \
+            --candidate-arg adapters/leanclient/solean_leansol.py
+      - name: LeanClient HashCheck
+        run: |
+          LEANSOL_BIN=$PWD/leansol-x86_64-linux cargo run --quiet -- run \
+            --case cases/qedsvm/lean-hashcheck.toml \
+            --baseline litesvm \
+            --candidate cmd:python3 \
+            --candidate-arg adapters/leanclient/solean_leansol.py
+
   prose:
     name: prose
     runs-on: ubuntu-latest
