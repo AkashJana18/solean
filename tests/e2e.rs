@@ -110,6 +110,25 @@ fn build_diff_compares_v0_and_v3() {
 }
 
 #[test]
+fn anchor_vault_build_diff_compares_v0_and_v3() {
+    solean()
+        .args([
+            "build-diff",
+            "--case",
+            "build-diff/anchor-vault-v0-v3.toml",
+            "--baseline-build",
+            "v0",
+            "--candidate-build",
+            "v3",
+        ])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("baseline build: v0"))
+        .stdout(predicate::str::contains("candidate build: v3"))
+        .stdout(predicate::str::contains("3 tolerated delta(s)"));
+}
+
+#[test]
 fn build_diff_rejects_an_unknown_build() {
     solean()
         .args([

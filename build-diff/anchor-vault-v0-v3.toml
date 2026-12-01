@@ -1,0 +1,147 @@
+schema_version = 1
+name = "anchor-vault/build-diff-v0-v3"
+description = "A real Anchor token vault built for sBPF v0 and v3, covering initialize, deposit, and PDA-signed withdraw."
+payer = "owner"
+
+[[programs]]
+name = "anchor-vault"
+id = "7Ygt9ghxooFNu4aH8TbsNpvXVTZUxQx45Dm6dvYQHKYJ"
+
+[[programs.builds]]
+name = "v0"
+path = "../programs/anchor-vault/anchor_vault-v0.so"
+sha256 = "d160ceb2ddb305c2e342a7f8b8cee98af898087e36cf51982eb1968f09776154"
+
+[[programs.builds]]
+name = "v3"
+path = "../programs/anchor-vault/anchor_vault-v3.so"
+sha256 = "8ee6a9e32fc2332db3e32d2b32ae0b91d93cb9b87567f40cf3c10fec4d76c879"
+
+[[accounts]]
+name = "owner"
+signer_seed = "anchor-vault-owner"
+lamports = 10_000_000_000
+
+[[accounts]]
+name = "mint"
+pubkey = "ApVCvef9oSYeLwzipFDba4GdnsBF5mStpjbymhVRLKca"
+lamports = 10_000_000
+owner = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+data = "hex:01000000317a69b23e7dfc65f3e3b4f44fb7b89ff749211158fc9bb256e30d67315b225b40420f00000000000601000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "owner_tokens"
+pubkey = "xwCksFaTkf8aERvTgyEa8wSFLdSHbfQUK2noKNJL8E4"
+lamports = 10_000_000
+owner = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+data = "hex:91e35f5ed7edf99256fc97dea2a035f8d46181262df8d23154030f3e810f608f317a69b23e7dfc65f3e3b4f44fb7b89ff749211158fc9bb256e30d67315b225b40420f0000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[steps]]
+program = "anchor-vault"
+data = "hex:afaf6d1f0d989bed"
+[[steps.accounts]]
+account = "owner"
+is_signer = true
+is_writable = true
+
+[[steps.accounts]]
+account = "mint"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+pubkey = "C13RH9myW1JNXzmWFA7G5WvBoE9QVLqqhRqNu16uTwWe"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "65ck2DXeb475drUQcv7AjcR9cPoqt8H6YN9Ht4j46qfZ"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+pubkey = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+pubkey = "11111111111111111111111111111111"
+is_signer = false
+is_writable = false
+
+[[steps]]
+program = "anchor-vault"
+data = "hex:f223c68952e1f2b66400000000000000"
+[[steps.accounts]]
+account = "owner"
+is_signer = true
+is_writable = false
+
+[[steps.accounts]]
+account = "mint"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+pubkey = "C13RH9myW1JNXzmWFA7G5WvBoE9QVLqqhRqNu16uTwWe"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "65ck2DXeb475drUQcv7AjcR9cPoqt8H6YN9Ht4j46qfZ"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "owner_tokens"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+is_signer = false
+is_writable = false
+
+[[steps]]
+program = "anchor-vault"
+data = "hex:b712469c946da1223200000000000000"
+[[steps.accounts]]
+account = "owner"
+is_signer = true
+is_writable = false
+
+[[steps.accounts]]
+account = "mint"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+pubkey = "C13RH9myW1JNXzmWFA7G5WvBoE9QVLqqhRqNu16uTwWe"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "65ck2DXeb475drUQcv7AjcR9cPoqt8H6YN9Ht4j46qfZ"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "owner_tokens"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+is_signer = false
+is_writable = false
+
+[expect]
+max_compute_units = 800_000
+# The observed v0/v3 delta is 22 CU for initialize and 14 for each token move.
+# 32 keeps a small margin without hiding a real regression.
+cu_tolerance = 32

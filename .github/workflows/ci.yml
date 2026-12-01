@@ -23,6 +23,8 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       - run: RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
       - run: cargo test
+      - run: cargo run --quiet -- build-diff --case build-diff/counter-v0-v3.toml --baseline-build v0 --candidate-build v3
+      - run: cargo run --quiet -- build-diff --case build-diff/anchor-vault-v0-v3.toml --baseline-build v0 --candidate-build v3
       - run: cargo build --release
 
   prose:
