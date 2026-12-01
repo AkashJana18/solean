@@ -31,10 +31,20 @@ against Agave only.
 | `lean-lending.toml` | Lean sBPF v3 | 6 | Collateral, LTV borrow, interest, liquidation, repay |
 | `percolator-init-dex.toml` | `percolator-lean` core | 1 | PDA vault creation through System and Token CPIs |
 
+## Build-diff cases
+
+These live under `build-diff/` and are run with `solean build-diff`, not the
+normal `run` or `corpus` commands.
+
+| Case | Program | Builds | What it covers |
+| --- | --- | --- | --- |
+| `counter-v0-v3.toml` | Rust counter | v0, v3 | Four transitions compared across sBPF versions |
+
 ## Program provenance
 
 - `programs/counter/counter.so` is the hand-written Rust fixture. Build it with
-  `programs/counter/build.sh`.
+  `programs/counter/build.sh`. The v0 and v3 pair is built with
+  `programs/counter/build-v0-v3.sh`.
 - `programs/lean-counter/counter.so` is `Examples.Counter` from `lean-svm` at
   commit `1f8b057`. Build it with `programs/lean-counter/build.sh`.
 - `programs/lean-examples/` holds the other seven `lean-svm` examples from the

@@ -5,13 +5,13 @@ repository. It is not a claim that the work is complete.
 
 ## Summary
 
-`solean` is an independent differential conformance harness for Lean-on-Solana
-artifacts. It executes the same scenario on Agave and a second SVM, then reports
-every behavioral divergence with a minimized reproduction. The qedsvm adapter and
-a first Lean program already work. This grant extends that to a pinned corpus of
-the remaining Lean examples, a nightly qualification run, and a release pack, so
-a Lean compiler change can be qualified with evidence instead of a self-reported
-test run.
+`solean` is an independent differential conformance harness for Solana
+artifacts. It executes the same scenario on Agave and a second SVM, or on two
+builds of the same program, then reports every behavioral divergence with a
+minimized reproduction. The qedsvm adapter, all eight `lean-svm` examples, and a
+first `percolator-lean` case already work. This grant extends that to a nightly
+qualification run and a release pack, so a Lean compiler change can be qualified
+with evidence instead of a self-reported test run.
 
 ## Why now
 
@@ -47,6 +47,9 @@ picked.
   normalization.
 - `percolator-lean` `InitDex` in the corpus, including its System and Token CPI
   vault creation.
+- A build-diff mode for sBPF v0 versus v3, proven on the Rust counter: identical
+  outcome, return data, logs, and account state, with a recorded 6 CU delta per
+  step.
 - Milestone 1 is complete: all eight examples and Percolator `InitDex` are pinned,
   with Agave reports and a qedsvm-compatible subset.
 - A test suite covering the parser, comparator, reports, generator, shrinker,

@@ -73,3 +73,18 @@ through three System CPIs and one Token CPI and consumes 5,603 CU.
   --baseline litesvm \
   --candidate litesvm
 ```
+
+## counter-v0-v3-build-diff.json
+
+The Rust counter built for sBPF v0 and v3, compared on the same Agave-backed VM.
+Summary: PASS, 0 divergences, 4 tolerated CU deltas of 6 each.
+
+```bash
+./target/debug/solean build-diff \
+  --case build-diff/counter-v0-v3.toml \
+  --baseline-build v0 \
+  --candidate-build v3
+```
+
+The report includes a `builds` section with both program hashes and the CU
+tolerance from the case.

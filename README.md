@@ -16,7 +16,7 @@ how that gap gets measured instead of assumed.
 
 ## Status
 
-Version 0.3.0. The differential harness, LiteSVM baseline, process protocol,
+Version 0.4.0. The differential harness, LiteSVM baseline, process protocol,
 generator, shrinker, corpus runner, and reports are working and tested. The
 repository includes a Lean 4 counter compiled by `lean-svm` at commit `1f8b057`
 and a qedsvm adapter.
@@ -25,8 +25,13 @@ All eight `lean-svm` examples are now in the corpus. Counter, Noop, Vault, and
 HashCheck agree between Agave and qedsvm. Amm, BondingCurve, DutchAuction, and
 Lending pass on Agave but need token programs that qedsvm does not model. The
 `percolator-lean` `InitDex` case also passes on Agave, including the vault PDA
-creation through System and Token CPIs. See `docs/FINDINGS.md`. Read `SPEC.md`
-for the contract and the trust boundary.
+creation through System and Token CPIs.
+
+The harness also has a build-diff mode for the sBPF v3 migration: the same case
+runs against two named builds of one program on the same VM. The Rust counter
+built for v0 and v3 agrees on all four steps, with a 6 CU delta recorded as
+tolerated. See `docs/BUILD_DIFF.md`. Read `SPEC.md` for the contract and the
+trust boundary.
 
 ## Quick start
 
@@ -64,6 +69,7 @@ JSON reports are deterministic and include the trust boundary.
 | Command | Purpose |
 | --- | --- |
 | `solean run` | Execute a case on a baseline and a candidate |
+| `solean build-diff` | Compare two named builds of one program on one VM |
 | `solean corpus` | Execute every case under a directory and summarize |
 | `solean validate` | Parse, resolve, hash, and check a case |
 | `solean inspect` | Print the exact request a process backend receives |
@@ -151,6 +157,22 @@ cargo run -- run --case cases/system-transfer.toml \
   --candidate cmd:/path/to/qedsvm-adapter
 ```
 
+## Build diff for sBPF v3
+
+Rebuilding for v3 is step one. Proving the rebuild behaves the same is step two.
+A case can declare two named builds of one program, and `build-diff` runs the
+same steps against both on the same VM:
+
+```bash
+cargo run -- build-diff \
+  --case build-diff/counter-v0-v3.toml \
+  --baseline-build v0 \
+  --candidate-build v3
+```
+
+The report shows both program hashes, every divergence, and tolerated CU deltas.
+See `docs/BUILD_DIFF.md`.
+
 ## Release gate
 
 Run a whole corpus, keep per-case evidence, and fail CI on the first summary with
@@ -199,6 +221,7 @@ programs/counter/        hand-written Rust sBPF v3 fixture
 programs/lean-counter/   Lean 4 counter compiled by lean-svm
 programs/lean-examples/  Lean 4 Noop, Vault, HashCheck, and token examples
 programs/percolator/     percolator-lean InitDex fixture
+build-diff/              v0 and v3 build pairs
 tests/                   end-to-end tests
 ```
 
@@ -207,6 +230,7 @@ tests/                   end-to-end tests
 - `SPEC.md`: schema, protocol, comparison semantics, milestones
 - `docs/TRUST.md`: what a pass means and what stays trusted
 - `docs/CASES.md`: the checked-in corpus and how to add a case
+- `docs/BUILD_DIFF.md`: the v0 to v3 build-diff workflow
 - `docs/FINDINGS.md`: conformance results and the first Agave versus qedsvm run
 - `docs/ADAPTERS.md`: how to wrap a VM in the batch protocol
 - `docs/GRANT.md`: scoped grant proposal and milestones

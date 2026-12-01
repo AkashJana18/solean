@@ -157,6 +157,9 @@ Rules:
 - `name` is a stable identifier and must be unique in a corpus.
 - A program is either `builtin = true` or has a `path` to an ELF file and a
   `sha256` digest. A digest mismatch is a hard error.
+- A program may instead declare named `builds`, each with a `name`, `path`, and
+  `sha256`. A program cannot mix `builds` with a top-level `path` or `sha256`.
+  Build names are unique within a program.
 - An account is identified by a unique `name`. It must declare exactly one of
   `pubkey` or `signer_seed`. If both are present they must agree.
 - A step references a program by name and accounts by name. Literal pubkeys are
@@ -251,6 +254,11 @@ For each step, compare in this order:
    can override the slot with `clock_slot`. The baseline advances the blockhash
    before each step, so a repeated instruction is a distinct transaction and
    signature deduplication is not compared.
+7. **Build diff**: a build-diff run selects one named build per side, executes
+   the same accounts and steps on the same VM, and applies rules 1 through 6.
+   Program hashes for both builds are recorded in the report. A CU delta across
+   builds is expected and must be covered by an explicit `cu_tolerance`; it is
+   reported as tolerated, not silently ignored.
 
 After the last step, compare every account in the watch set:
 
@@ -340,6 +348,7 @@ Every report carries this boundary verbatim in a `trust` field.
 - `solean validate` rejects malformed cases with actionable errors.
 - `solean run` supports `litesvm` and `cmd:<program>` backends.
 - A case can be run against two backends and produce a deterministic JSON report.
+- A case can declare two builds of one program and `build-diff` can compare them.
 - The repository contains at least one working example case and one end-to-end
   test that proves a divergence is detected.
 

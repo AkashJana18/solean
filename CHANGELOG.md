@@ -4,6 +4,32 @@ All notable changes to this project are documented here. The format follows
 Keep a Changelog, and the project follows semantic versioning once it reaches
 1.0.
 
+## 0.4.0 - 2026-12-01
+
+### Added
+
+- `solean build-diff` for comparing two named builds of the same program on one
+  VM.
+- Named `[[programs.builds]]` entries in the case format, with a digest per build.
+- Build summaries in JSON and human reports, with both program hashes.
+- A Rust counter built for sBPF v0 and v3, plus `build-diff/counter-v0-v3.toml`.
+- `docs/BUILD_DIFF.md`, including the CU tolerance policy and the distinction
+  from `sbpf-eye`.
+
+### Result
+
+The v0 and v3 counter builds agree on outcome, return data, logs, and account
+state across four steps. Compute units differ by 6 per step; the case records an
+8 CU tolerance and the report shows four tolerated deltas.
+
+### Known limitations
+
+- Build diff runs both builds on the same VM. It is not a second-client
+  comparison.
+- The case must declare the accounts and instructions. It does not synthesize a
+  test suite for an arbitrary program.
+- CU deltas across builds are expected and need an explicit tolerance.
+
 ## 0.3.0 - 2026-12-01
 
 ### Added

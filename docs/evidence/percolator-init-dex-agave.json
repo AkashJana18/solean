@@ -2,11 +2,11 @@
   "schema_version": 1,
   "tool": {
     "name": "solean",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "case": {
     "name": "percolator/init-dex",
-    "hash": "9aa2ebb411b4b8d131d36bfbbcec8e57054eb03ad614542ab9c0ae3900fd4fcf",
+    "hash": "98fa603d5183e47b964f5a53c55831232f33e2b4734c2a746318ac72ceb8fc88",
     "programs": [
       {
         "name": "percolator",
@@ -42,5 +42,5 @@
     "divergence_count": 0,
     "tolerated_count": 0
   },
-  "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+  "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
 }

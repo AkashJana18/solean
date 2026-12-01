@@ -178,3 +178,36 @@ Evidence:
 - The qedsvm results cover only the four programs it can execute.
 - Percolator coverage is `InitDex` only. The core exposes 24 operations.
 - A pass is evidence for the tested inputs, not a proof.
+
+## 2026-12-01: Rust counter, sBPF v0 versus v3
+
+**Verdict: PASS, 0 divergences, 4 tolerated CU deltas.**
+
+Evidence: `docs/evidence/counter-v0-v3-build-diff.json`.
+
+The same Rust counter was built for sBPF v0 and v3 and run through four steps:
+increment, return data, increment, invalid instruction.
+
+| Field | v0 | v3 |
+| --- | --- | --- |
+| Program SHA-256 | `1b07148f...` | `f276f2d3...` |
+| Step 0 | success, 494 CU | success, 488 CU |
+| Step 1 | success, 594 CU | success, 588 CU |
+| Step 2 | success, 494 CU | success, 488 CU |
+| Step 3 | invalid instruction, 389 CU | invalid instruction, 383 CU |
+
+Outcome, return data, logs, and account state are identical. The 6 CU delta is
+consistent across all four steps and comes from the v0/v3 encoding changes. The
+case declares an 8 CU tolerance, so the report shows four tolerated deltas and a
+pass.
+
+This is the build-diff use case: a rebuild is step one, behavioral evidence is
+step two. The report records both program hashes and the tolerance. It does not
+explain why the bytecode changed; `sbpf-eye` covers that side.
+
+### What this does not establish
+
+- Both builds run on the same Agave-backed VM. This is not a second-client
+  comparison.
+- The case covers four inputs. It is not a full test suite for the program.
+- A pass is evidence for the tested inputs, not a proof.

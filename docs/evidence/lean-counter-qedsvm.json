@@ -2,11 +2,11 @@
   "schema_version": 1,
   "tool": {
     "name": "solean",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "case": {
     "name": "lean/counter/transitions",
-    "hash": "77eb5b158dde79f240ab4b503a5fe94a8b9694d0334368f8a43626093fc6e2e2",
+    "hash": "98304d0b1b071b56d7c86ca0e5307df6e929b95a04862897788ac54ead5edc2b",
     "programs": [
       {
         "name": "lean-counter",
@@ -42,5 +42,5 @@
     "divergence_count": 0,
     "tolerated_count": 0
   },
-  "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+  "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
 }

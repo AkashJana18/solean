@@ -17,6 +17,11 @@ For each step:
   data bytes;
 - payer lamports after the cumulative transaction fee is added back on each side.
 
+In a build-diff run, the two sides are two builds of the same program on the same
+VM, not two independent implementations. A pass means the two builds agreed on
+the tested inputs. It does not mean the program is correct or that the compiler
+is sound.
+
 The watch set is the union of declared accounts and accounts referenced by a
 step. Internal sysvars, fee accounts, and loader accounts are not compared.
 
@@ -104,6 +109,11 @@ The JSON report is the artifact to archive. The human report is a convenience.
 - qedsvm does not model builtin System, SPL Token, or Token-2022 as top-level
   programs. The token-heavy and Percolator cases are Agave-only.
 - Percolator coverage is `InitDex` only. The core exposes 24 operations.
+- Build diff compares two builds on one VM. It does not compare two clients, and
+  it does not explain why the bytecode changed. Use `sbpf-eye` for the bytecode
+  diff and `solean` for the behavioral check.
+- CU deltas across builds are expected. A tolerance must be declared in the case
+  or on the command line; a tolerance that is too wide can hide a regression.
 - The watch set excludes accounts not named by the case. A program that mutates an
   undeclared account will not be caught.
 - The process protocol trusts the adapter to report its own compute units and
