@@ -153,6 +153,9 @@ struct CorpusArgs {
     /// Extra argument passed to the candidate command, repeatable.
     #[arg(long = "candidate-arg", allow_hyphen_values = true)]
     candidate_args: Vec<String>,
+    /// Display name for a process candidate backend.
+    #[arg(long)]
+    candidate_name: Option<String>,
     /// Directory for per-case JSON reports.
     #[arg(long)]
     out: Option<PathBuf>,
@@ -451,7 +454,11 @@ fn inspect_command(args: ValidateArgs) -> Result<ExitCode> {
 
 fn corpus_command(args: CorpusArgs) -> Result<ExitCode> {
     let baseline = make_backend(&args.baseline, &args.baseline_args, None)?;
-    let candidate = make_backend(&args.candidate, &args.candidate_args, None)?;
+    let candidate = make_backend(
+        &args.candidate,
+        &args.candidate_args,
+        args.candidate_name.as_deref(),
+    )?;
     let config = CompareConfig {
         cu_tolerance: args.cu_tolerance.unwrap_or(0),
         ignore_logs: args.ignore_logs,
