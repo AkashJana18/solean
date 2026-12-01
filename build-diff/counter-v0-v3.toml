@@ -1,0 +1,68 @@
+schema_version = 1
+name = "counter/build-diff-v0-v3"
+description = "The same Rust counter built for sBPF v0 and sBPF v3, compared step by step."
+payer = "payer"
+
+[[programs]]
+name = "counter"
+id = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+
+[[programs.builds]]
+name = "v0"
+path = "../programs/counter/counter-v0.so"
+sha256 = "1b07148f1a60ab00eecda4ed74e493ade518d147088116603f950ce116e65796"
+
+[[programs.builds]]
+name = "v3"
+path = "../programs/counter/counter-v3.so"
+sha256 = "f276f2d335a57d426fc81d699c6ce6472720eb9dd3eb390fe48370025d184b63"
+
+[[accounts]]
+name = "payer"
+signer_seed = "counter-payer"
+lamports = 10_000_000_000
+
+[[accounts]]
+name = "counter"
+signer_seed = "counter-state"
+lamports = 1_000_000
+owner = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+data = "hex:0000000000000000"
+
+[[steps]]
+program = "counter"
+data = "hex:01"
+
+[[steps.accounts]]
+account = "counter"
+is_writable = true
+
+[[steps]]
+program = "counter"
+data = "hex:02"
+
+[[steps.accounts]]
+account = "counter"
+is_writable = true
+
+[[steps]]
+program = "counter"
+data = "hex:01"
+
+[[steps.accounts]]
+account = "counter"
+is_writable = true
+
+[[steps]]
+program = "counter"
+data = "hex:ff"
+
+[[steps.accounts]]
+account = "counter"
+is_writable = true
+
+[expect]
+max_compute_units = 200_000
+# v0 and v3 encode some operations differently. The observed delta is 6 CU per
+# step, so 8 keeps a small margin without hiding a real regression.
+cu_tolerance = 8

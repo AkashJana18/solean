@@ -91,6 +91,42 @@ fn a_process_backend_is_compared_through_the_protocol() {
 }
 
 #[test]
+fn build_diff_compares_v0_and_v3() {
+    solean()
+        .args([
+            "build-diff",
+            "--case",
+            "build-diff/counter-v0-v3.toml",
+            "--baseline-build",
+            "v0",
+            "--candidate-build",
+            "v3",
+        ])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("baseline build: v0"))
+        .stdout(predicate::str::contains("candidate build: v3"))
+        .stdout(predicate::str::contains("4 tolerated delta(s)"));
+}
+
+#[test]
+fn build_diff_rejects_an_unknown_build() {
+    solean()
+        .args([
+            "build-diff",
+            "--case",
+            "build-diff/counter-v0-v3.toml",
+            "--baseline-build",
+            "v0",
+            "--candidate-build",
+            "v9",
+        ])
+        .assert()
+        .code(2)
+        .stderr(predicate::str::contains("no build"));
+}
+
+#[test]
 fn inspect_prints_the_process_request() {
     solean()
         .args(["inspect", "--case", "cases/qedsvm/lean-counter.toml"])
