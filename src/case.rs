@@ -135,6 +135,9 @@ pub struct StepSpec {
     pub accounts: Vec<AccountMetaSpec>,
     #[serde(default)]
     pub data: DataSpec,
+    /// Set the Clock sysvar to this slot before the step.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub clock_slot: Option<u64>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -199,6 +202,7 @@ pub struct ResolvedStep {
     pub program_id: Address,
     pub accounts: Vec<ResolvedAccountMeta>,
     pub data: Vec<u8>,
+    pub clock_slot: Option<u64>,
 }
 
 #[derive(Debug, Clone)]
@@ -606,6 +610,7 @@ impl Case {
                 program_id: program.id,
                 accounts: metas,
                 data: step.data.0.clone(),
+                clock_slot: step.clock_slot,
             });
         }
 
@@ -863,6 +868,26 @@ program = "fixture"
         );
         let error = Case::from_toml_str(&raw).unwrap_err().to_string();
         assert!(error.contains("needs a sha256"));
+    }
+
+    #[test]
+    fn parses_a_per_step_clock_slot() {
+        let raw = minimal(
+            r#"
+[[accounts]]
+name = "payer"
+signer_seed = "payer"
+lamports = 10_000_000_000
+"#,
+            r#"
+[[steps]]
+program = "system"
+clock_slot = 1_000
+"#,
+        );
+        let case = Case::from_toml_str(&raw).unwrap();
+        let fixture = case.prepare(".").unwrap();
+        assert_eq!(fixture.steps[0].clock_slot, Some(1_000));
     }
 
     #[test]

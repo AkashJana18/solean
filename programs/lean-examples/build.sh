@@ -13,9 +13,13 @@ git -C "$WORK" fetch --depth 1 origin "$REV"
 git -C "$WORK" checkout --detach "$REV"
 (cd "$WORK" && lake build)
 
-for example in Noop Vault HashCheck; do
-    lower=$(printf '%s' "$example" | tr '[:upper:]' '[:lower:]')
-    (cd "$WORK" && lake exe lean-svm build "Examples.$example" "Examples.$example.entrypoint" -o "$DIR/$lower.so")
+for example in Noop Vault HashCheck Amm Lending DutchAuction BondingCurve; do
+    case "$example" in
+        DutchAuction) out="dutchauction" ;;
+        BondingCurve) out="bondingcurve" ;;
+        *) out=$(printf '%s' "$example" | tr '[:upper:]' '[:lower:]') ;;
+    esac
+    (cd "$WORK" && lake exe lean-svm build "Examples.$example" "Examples.$example.entrypoint" -o "$DIR/$out.so")
 done
 
 shasum -a 256 "$DIR"/*.so 2>/dev/null || sha256sum "$DIR"/*.so

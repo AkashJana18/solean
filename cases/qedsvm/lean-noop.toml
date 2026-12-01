@@ -6,7 +6,7 @@ payer = "payer"
 [[programs]]
 name = "lean-noop"
 id = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
-path = "../programs/lean-examples/noop.so"
+path = "../../programs/lean-examples/noop.so"
 sha256 = "f513564e52df555cfdace9173451cb44471d54972c413fc4f4845d92ea2b9230"
 
 [[accounts]]

@@ -6,7 +6,7 @@ payer = "payer"
 [[programs]]
 name = "lean-hashcheck"
 id = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
-path = "../programs/lean-examples/hashcheck.so"
+path = "../../programs/lean-examples/hashcheck.so"
 sha256 = "aabbcc9f9466092f071cd6140099397e01d43f2ab59ab23e2be4e9cba25d9bf3"
 
 [[accounts]]

@@ -147,6 +147,7 @@ fn generate_one(config: GenConfig, index: usize) -> Case {
             } else {
                 rng.below(payer_lamports.saturating_add(1))
             }),
+            clock_slot: None,
         })
         .collect();
 

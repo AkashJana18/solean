@@ -146,6 +146,12 @@ impl Session for LiteSvmSession {
         step: &ResolvedStep,
         index: usize,
     ) -> Result<StepObservation, BackendError> {
+        if let Some(slot) = step.clock_slot {
+            let mut clock = self.svm.get_sysvar::<Clock>();
+            clock.slot = slot;
+            self.svm.set_sysvar::<Clock>(&clock);
+        }
+
         let instruction = Instruction {
             program_id: step.program_id,
             accounts: step

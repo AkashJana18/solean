@@ -59,6 +59,8 @@ struct Step {
     program_id: String,
     accounts: Vec<Meta>,
     data: String,
+    #[serde(default, rename = "clock_slot")]
+    _clock_slot: Option<u64>,
 }
 
 #[derive(Debug, Deserialize)]

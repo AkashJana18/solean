@@ -2,7 +2,7 @@
 
 use thiserror::Error;
 
-use crate::backend::{Backend, BackendError};
+use crate::backend::{Backend, BackendError, StepObservation};
 use crate::case::Fixture;
 use crate::compare::{compare, CompareConfig};
 use crate::report::{BackendInfo, RunReport};
@@ -13,12 +13,27 @@ pub enum RunError {
     Backend(#[from] BackendError),
 }
 
+pub struct RunOutput {
+    pub report: RunReport,
+    pub baseline_steps: Vec<StepObservation>,
+    pub candidate_steps: Vec<StepObservation>,
+}
+
 pub fn run(
     fixture: &Fixture,
     baseline: &dyn Backend,
     candidate: &dyn Backend,
     config: CompareConfig,
 ) -> Result<RunReport, RunError> {
+    Ok(run_detailed(fixture, baseline, candidate, config)?.report)
+}
+
+pub fn run_detailed(
+    fixture: &Fixture,
+    baseline: &dyn Backend,
+    candidate: &dyn Backend,
+    config: CompareConfig,
+) -> Result<RunOutput, RunError> {
     let mut baseline_session = baseline.open(fixture)?;
     let mut candidate_session = candidate.open(fixture)?;
 
@@ -31,14 +46,19 @@ pub fn run(
     }
 
     let comparison = compare(fixture, &baseline_steps, &candidate_steps, config);
-    Ok(RunReport::from_comparison(
+    let report = RunReport::from_comparison(
         fixture,
         BackendInfo::from_backend(baseline),
         BackendInfo::from_backend(candidate),
         config,
         fixture.steps.len(),
         comparison,
-    ))
+    );
+    Ok(RunOutput {
+        report,
+        baseline_steps,
+        candidate_steps,
+    })
 }
 
 #[cfg(test)]

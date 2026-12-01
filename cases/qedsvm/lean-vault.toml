@@ -6,7 +6,7 @@ payer = "authority"
 [[programs]]
 name = "lean-vault"
 id = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
-path = "../programs/lean-examples/vault.so"
+path = "../../programs/lean-examples/vault.so"
 sha256 = "5d882ab960f2a664937023f091ecb1171553157b9c5d06d79afd320ee1501bba"
 
 [[accounts]]

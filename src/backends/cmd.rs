@@ -58,6 +58,8 @@ pub struct WireStep {
     pub program_id: String,
     pub accounts: Vec<WireMeta>,
     pub data: DataSpec,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub clock_slot: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -134,6 +136,7 @@ impl CmdRequest {
                     })
                     .collect(),
                 data: DataSpec(step.data.clone()),
+                clock_slot: step.clock_slot,
             })
             .collect();
 

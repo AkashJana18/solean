@@ -93,7 +93,7 @@ fn a_process_backend_is_compared_through_the_protocol() {
 #[test]
 fn inspect_prints_the_process_request() {
     solean()
-        .args(["inspect", "--case", "cases/lean-counter.toml"])
+        .args(["inspect", "--case", "cases/qedsvm/lean-counter.toml"])
         .assert()
         .success()
         .stdout(predicate::str::contains("\"schema_version\": 1"))
@@ -127,7 +127,7 @@ fn a_corpus_run_summarizes_every_case() {
 
     let json = fs::read_to_string(summary).unwrap();
     assert!(json.contains("\"failed\": 0"));
-    assert!(json.contains("\"passed\": 7"));
+    assert!(json.contains("\"passed\": 12"));
 }
 
 #[test]
@@ -192,9 +192,9 @@ fn a_custom_sbpf_program_agrees_with_itself() {
 #[test]
 fn new_lean_examples_agree_with_agave() {
     for case in [
-        "cases/lean-noop.toml",
-        "cases/lean-vault.toml",
-        "cases/lean-hashcheck.toml",
+        "cases/qedsvm/lean-noop.toml",
+        "cases/qedsvm/lean-vault.toml",
+        "cases/qedsvm/lean-hashcheck.toml",
     ] {
         solean()
             .args([
@@ -213,12 +213,30 @@ fn new_lean_examples_agree_with_agave() {
 }
 
 #[test]
+fn percolator_init_dex_agrees_with_agave() {
+    solean()
+        .args([
+            "run",
+            "--case",
+            "cases/percolator-init-dex.toml",
+            "--baseline",
+            "litesvm",
+            "--candidate",
+            "litesvm",
+        ])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("steps: 1 executed"))
+        .stdout(predicate::str::contains("verdict: PASS"));
+}
+
+#[test]
 fn a_lean_compiled_program_agrees_with_agave() {
     solean()
         .args([
             "run",
             "--case",
-            "cases/lean-counter.toml",
+            "cases/qedsvm/lean-counter.toml",
             "--baseline",
             "litesvm",
             "--candidate",

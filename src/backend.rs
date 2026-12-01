@@ -24,6 +24,15 @@ impl Outcome {
     pub fn is_success(&self) -> bool {
         matches!(self, Self::Success)
     }
+
+    pub fn label(&self) -> String {
+        match self {
+            Self::Success => "success".to_string(),
+            Self::Custom { code } => format!("custom({code})"),
+            Self::Vm { name } => format!("vm({name})"),
+            Self::Backend { message } => format!("backend({message})"),
+        }
+    }
 }
 
 /// One account after a step, normalized to strings and bytes.

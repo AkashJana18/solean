@@ -1,0 +1,347 @@
+schema_version = 1
+name = "lean/lending"
+description = "Examples.Lending from lean-svm: collateral deposit, LTV borrow, interest accrual, liquidation, and repay."
+payer = "payer"
+
+[[programs]]
+name = "lean-lending"
+id = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+path = "../programs/lean-examples/lending.so"
+sha256 = "527689dfea833edb5d37ee4b780f52ed941a72aad3fb2ce23ab59dd197b2337d"
+
+[[accounts]]
+name = "payer"
+signer_seed = "lend-payer"
+lamports = 5000000000
+
+[[accounts]]
+name = "borrower"
+signer_seed = "lend-borrower"
+lamports = 1000000000
+
+[[accounts]]
+name = "liquidator"
+signer_seed = "lend-liquidator"
+lamports = 1000000000
+
+[[accounts]]
+name = "market"
+pubkey = "FYFpLNsSjrJC6Dgikjeo8kgGLDBQ3b76HLu93Edn8PPd"
+lamports = 10000000
+owner = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+data = "hex:0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "obligation"
+pubkey = "Emx5Hwxf2s6d945RZnmFWvLwRXyxhFCVDLjEsoNPfRTw"
+lamports = 10000000
+owner = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+data = "hex:00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "col_mint"
+pubkey = "F7xwxs9GwYdunLCAg1e7DFNaPFPKpoA1VNrmXiH9T2wv"
+lamports = 10000000
+owner = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+data = "hex:0100000059bc7d94b608f99d9e7e989608bf4ec55048c862a296db47402b8e26be57b74b40420f00000000000601000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "debt_mint"
+pubkey = "D9Drcaj65joUvwRc6WQAttWefufaAR2PD3xLuwBGn28h"
+lamports = 10000000
+owner = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+data = "hex:0100000059bc7d94b608f99d9e7e989608bf4ec55048c862a296db47402b8e26be57b74b808d5b00000000000601000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "col_vault"
+pubkey = "GXsDEGM1RsqASsCapYvdUu8MkGR1kLF1uiFT2yRQfRfw"
+lamports = 10000000
+owner = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+data = "hex:d1cc5cad86d8273eb3ea9ab0936002e0e091fc72a104213345c8bcae02abd965d4a83e516516a1a2d48aa5fe5075bc284e90e78f3a420492b95e2443f3e319a30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "debt_vault"
+pubkey = "7L4bqYuSugCcc6gWtSD4kuuFNkjmgUarhKVY5Dm6DKNL"
+lamports = 10000000
+owner = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+data = "hex:b4676cdc9ce6fa77977b5fe420709a473ff0bfa29180f0696cba0ff7c376c89ad4a83e516516a1a2d48aa5fe5075bc284e90e78f3a420492b95e2443f3e319a3404b4c0000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "bor_col"
+pubkey = "4YWAAMsDmCwtcQ2DwZSC6uwVXmCGm8EB4tjX3R3QQbk7"
+lamports = 10000000
+owner = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+data = "hex:d1cc5cad86d8273eb3ea9ab0936002e0e091fc72a104213345c8bcae02abd965c96de9d5f0c1d8096f534f73bbee1e6148cfeed66981f2cc2c60d1fb567727dd40420f0000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "bor_debt"
+pubkey = "A2fD7xxk3nMemZXbiqvEAq1AJzcMGAxEhaDtMH2uc6vT"
+lamports = 10000000
+owner = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+data = "hex:b4676cdc9ce6fa77977b5fe420709a473ff0bfa29180f0696cba0ff7c376c89ac96de9d5f0c1d8096f534f73bbee1e6148cfeed66981f2cc2c60d1fb567727dd0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "liq_col"
+pubkey = "YhrE3KQkaRAQywjKxPi1tnk1mvBFdS5ywzcbNyNdswM"
+lamports = 10000000
+owner = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+data = "hex:d1cc5cad86d8273eb3ea9ab0936002e0e091fc72a104213345c8bcae02abd9656382a468af3e03e24bbbb0ff149b4f3ba609330700c4e81162024989fb9a2a140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "liq_debt"
+pubkey = "wS3WVC6V6Btrg5KezeMhCdsGpX4wTbYfAUtWWQzbPy3"
+lamports = 10000000
+owner = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+data = "hex:b4676cdc9ce6fa77977b5fe420709a473ff0bfa29180f0696cba0ff7c376c89a6382a468af3e03e24bbbb0ff149b4f3ba609330700c4e81162024989fb9a2a1440420f0000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[steps]]
+program = "lean-lending"
+data = "hex:00ff06064c1df40140420f000000000080841e0000000000"
+clock_slot = 1000
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "col_vault"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+account = "debt_vault"
+is_signer = false
+is_writable = false
+
+[[steps]]
+program = "lean-lending"
+data = "hex:01a086010000000000"
+clock_slot = 1000
+[[steps.accounts]]
+account = "borrower"
+is_signer = true
+is_writable = false
+
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "obligation"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "col_mint"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+account = "col_vault"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "bor_col"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+is_signer = false
+is_writable = false
+
+[[steps]]
+program = "lean-lending"
+data = "hex:020071020000000000"
+clock_slot = 1000
+[[steps.accounts]]
+account = "borrower"
+is_signer = true
+is_writable = false
+
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "FK8EBXae3BCSqMVgm4U836ydozQoc7ujY6wuKP2Nv1Ni"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+account = "obligation"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "debt_mint"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+account = "debt_vault"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "bor_debt"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+is_signer = false
+is_writable = false
+
+[[steps]]
+program = "lean-lending"
+data = "hex:02e022020000000000"
+clock_slot = 1000
+[[steps.accounts]]
+account = "borrower"
+is_signer = true
+is_writable = false
+
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "FK8EBXae3BCSqMVgm4U836ydozQoc7ujY6wuKP2Nv1Ni"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+account = "obligation"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "debt_mint"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+account = "debt_vault"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "bor_debt"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+is_signer = false
+is_writable = false
+
+[[steps]]
+program = "lean-lending"
+data = "hex:0450c3000000000000"
+clock_slot = 1100
+[[steps.accounts]]
+account = "liquidator"
+is_signer = true
+is_writable = false
+
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "FK8EBXae3BCSqMVgm4U836ydozQoc7ujY6wuKP2Nv1Ni"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+account = "obligation"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "debt_mint"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+account = "col_mint"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+account = "debt_vault"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "col_vault"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "liq_debt"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "liq_col"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+pubkey = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+is_signer = false
+is_writable = false
+
+[[steps]]
+program = "lean-lending"
+data = "hex:034096010000000000"
+clock_slot = 1100
+[[steps.accounts]]
+account = "borrower"
+is_signer = true
+is_writable = false
+
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "obligation"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "debt_mint"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+account = "debt_vault"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "bor_debt"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+is_signer = false
+is_writable = false
+
+[expect]
+max_compute_units = 800_000

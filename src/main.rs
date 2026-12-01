@@ -12,7 +12,7 @@ use solean::backends::perturb::{PerturbBackend, PerturbMode};
 use solean::case::Case;
 use solean::compare::CompareConfig;
 use solean::generate::{generate, write_cases, GenConfig, GenProfile};
-use solean::runner::run;
+use solean::runner::{run, run_detailed, RunOutput};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -79,6 +79,9 @@ struct RunArgs {
     /// Do not compare compute units.
     #[arg(long)]
     ignore_cu: bool,
+    /// Print per-step outcomes and logs to stderr.
+    #[arg(long)]
+    verbose: bool,
 }
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
@@ -236,8 +239,14 @@ fn run_command(args: RunArgs) -> Result<ExitCode> {
     let baseline = make_backend(&args.baseline, &args.baseline_args)?;
     let candidate = make_backend(&args.candidate, &args.candidate_args)?;
 
-    let report = run(&fixture, baseline.as_ref(), candidate.as_ref(), config)
+    let output = run_detailed(&fixture, baseline.as_ref(), candidate.as_ref(), config)
         .with_context(|| format!("run failed for {}", fixture.case_name))?;
+
+    if args.verbose {
+        print_steps(&output, fixture.steps.len());
+    }
+
+    let report = output.report;
 
     if let Some(path) = &args.report {
         report
@@ -261,6 +270,32 @@ fn run_command(args: RunArgs) -> Result<ExitCode> {
         Ok(ExitCode::SUCCESS)
     } else {
         Ok(ExitCode::from(1))
+    }
+}
+
+fn print_steps(output: &RunOutput, count: usize) {
+    for index in 0..count {
+        let baseline = &output.baseline_steps[index];
+        let candidate = &output.candidate_steps[index];
+        eprintln!(
+            "step {index}: baseline {} [{} CU]; candidate {} [{} CU]",
+            baseline.outcome.label(),
+            baseline
+                .compute_units
+                .map(|value| value.to_string())
+                .unwrap_or_else(|| "-".to_string()),
+            candidate.outcome.label(),
+            candidate
+                .compute_units
+                .map(|value| value.to_string())
+                .unwrap_or_else(|| "-".to_string())
+        );
+        for log in &baseline.logs {
+            eprintln!("  baseline log: {log}");
+        }
+        for log in &candidate.logs {
+            eprintln!("  candidate log: {log}");
+        }
     }
 }
 

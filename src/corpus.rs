@@ -277,9 +277,22 @@ mod tests {
             CompareConfig::default(),
         )
         .unwrap();
+        assert_eq!(report.summary.total, 8);
+        assert_eq!(report.summary.passed, 8);
+        assert_eq!(report.summary.errors, 0);
+    }
+
+    #[test]
+    fn corpus_qedsvm_directory_selects_the_compatible_cases() {
+        let report = run_corpus(
+            "cases/qedsvm",
+            &LiteSvmBackend::new(),
+            &LiteSvmBackend::new(),
+            CompareConfig::default(),
+        )
+        .unwrap();
         assert_eq!(report.summary.total, 4);
         assert_eq!(report.summary.passed, 4);
-        assert_eq!(report.summary.errors, 0);
     }
 
     #[test]
