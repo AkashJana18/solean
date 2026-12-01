@@ -53,6 +53,47 @@ jobs:
           name: nightly-agave
           path: target/nightly/
 
+  qedsvm:
+    name: qedsvm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Cache qedsvm build
+        uses: actions/cache@v4
+        with:
+          path: qedsvm/.lake
+          key: qedsvm-${{ hashFiles('adapters/qedsvm-adapter/install.sh') }}
+          restore-keys: qedsvm-
+      - name: Build adapter
+        env:
+          QEDSVM_DIR: ${{ github.workspace }}/qedsvm
+        run: |
+          ./adapters/qedsvm-adapter/install.sh > target/qedsvm-install.log 2>&1
+          tail -n 1 target/qedsvm-install.log > target/qedsvm-adapter-path
+          cat target/qedsvm-adapter-path
+      - name: Run qedsvm corpus
+        run: |
+          ADAPTER=$(cat target/qedsvm-adapter-path)
+          cargo run --quiet -- corpus \
+            --dir cases/qedsvm \
+            --baseline litesvm \
+            --candidate "cmd:$ADAPTER" \
+            --summary target/nightly/qedsvm.json \
+            --html target/nightly/qedsvm.html
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-qedsvm
+          path: target/nightly/
+
   leanclient:
     name: leanclient
     runs-on: ubuntu-latest

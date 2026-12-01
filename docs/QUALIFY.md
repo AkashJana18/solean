@@ -34,13 +34,14 @@ The workflow uploads `target/qualify/` as an artifact.
 ## Nightly corpus
 
 `.github/workflows/nightly.yml` runs at 04:00 UTC and on `workflow_dispatch`. It
-has two jobs:
+has three jobs:
 
 | Job | Input | Candidate | Cases |
 | --- | --- | --- | --- |
 | `agave` | generated Lean counter, seed 99 | Agave | 1,000 |
 | `agave` | `cases/` | Agave | 18 |
 | `agave` | build-diff pairs | Agave | 2 |
+| `qedsvm` | `cases/qedsvm/` | qedsvm `8988595` | 10 |
 | `leanclient` | generated Lean counter, seed 99 | LeanClient 0.19.0 | 250 |
 
 The generated corpus is seeded, so a failing run reproduces with:
@@ -57,7 +58,8 @@ Each job uploads its JSON summaries and HTML dashboards. The pass rate is the
 job, so a red nightly run is the published signal.
 
 Local timing on an M-series laptop: 1,000 generated cases on Agave take about 50
-seconds. The LeanClient job is slower because each case starts a process.
+seconds. The qedsvm job builds the Lean VM on the first run and caches `.lake`
+afterwards. The LeanClient job is slower because each case starts a process.
 
 ## What the gate covers
 
