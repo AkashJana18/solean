@@ -380,3 +380,38 @@ interest, and failure paths.
 - The 1 to 2 CU deltas are tolerated, not explained. They are evidence of a
   small accounting difference in CPI, not a proof that either side is wrong.
 - No compiler miscompile has been found.
+
+## 2026-12-01: Percolator operations beyond InitDex
+
+**Verdict: PASS on Agave and qedsvm, 5 of 24 operations.**
+
+`cases/qedsvm/percolator-ops.toml` runs one Dex lifecycle. The top-level
+`cases/percolator-ops.toml` runs the same steps against the native token
+builtin.
+
+| Step | Operation | Agave CU | qedsvm CU | Result |
+| --- | --- | --- | --- | --- |
+| 0 | `InitDex` | 9,582 | 9,582 | success |
+| 1 | `UpdateCreateFee` | 212 | 212 | success |
+| 2 | `UpdateCreateFee` by a non-admin | 205 | 205 | `custom(102)` |
+| 3 | `InitPortfolio` | 1,129 | 1,129 | success |
+| 4 | `DepositCollateral` 500,000 | 7,925 | 7,924 | success |
+| 5 | `WithdrawCollateral` 200,000 | 8,158 | 8,157 | success |
+
+The deposit and withdraw steps emit the same `sol_log_64_` events on both sides.
+The portfolio capital, Dex vault balance, and owner token balance agree after
+every step. The only differences are 1 CU on each token CPI, covered by a 1 CU
+tolerance.
+
+### What this establishes
+
+The qedsvm adapter can run a multi-instruction Percolator lifecycle with System
+CPIs, a Token CPI, a PDA-signed token transfer, admin authorization, and a
+rejected unauthorized call.
+
+### What this does not establish
+
+- 19 of the 24 operations are still uncovered.
+- The case uses a flat portfolio, so the per-leg margin and freshness checks are
+  not exercised.
+- A pass is evidence for the tested inputs, not a proof.

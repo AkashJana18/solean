@@ -445,8 +445,8 @@ mod tests {
             CompareConfig::default(),
         )
         .unwrap();
-        assert_eq!(report.summary.total, 10);
-        assert_eq!(report.summary.passed, 10);
+        assert_eq!(report.summary.total, 11);
+        assert_eq!(report.summary.passed, 11);
     }
 
     #[test]

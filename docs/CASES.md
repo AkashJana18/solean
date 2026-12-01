@@ -20,6 +20,7 @@ under `cases/qedsvm/`.
 | `lean-dutch-auction.toml` | Lean sBPF v3 | 2 | Token-2022 NFT, PDA escrow, fixed Clock |
 | `lean-lending.toml` | Lean sBPF v3 | 6 | Collateral, LTV borrow, interest, liquidation, repay |
 | `percolator-init-dex.toml` | `percolator-lean` core | 1 | PDA vault creation through System and Token CPIs |
+| `percolator-ops.toml` | `percolator-lean` core | 6 | InitDex, fee update, portfolio creation, deposit, and withdraw |
 | `token-transfers.toml` | SPL Token and Token-2022 | 6 | Successful, insufficient-funds, and owner-mismatch transfers on both token programs |
 
 Run the suite:
@@ -50,6 +51,7 @@ qedsvm-compatible variants.
 | `lean-dutch-auction.toml` | Lean sBPF v3 | 2 | Token-2022 NFT, PDA escrow, fixed Clock |
 | `lean-lending.toml` | Lean sBPF v3 | 6 | Collateral, LTV borrow, interest, liquidation, repay |
 | `percolator-init-dex.toml` | `percolator-lean` core | 1 | PDA vault creation through System and Token CPIs |
+| `percolator-ops.toml` | `percolator-lean` core | 6 | InitDex, fee update, portfolio creation, deposit, and withdraw |
 
 ## Build-diff cases
 

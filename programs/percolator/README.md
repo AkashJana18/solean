@@ -34,7 +34,23 @@ The script clones `lean-svm` and `percolator-lean` as siblings, builds only
 `InitDex` consumes 5,603 CU on Agave and creates the vault with three System CPIs
 and one Token CPI.
 
-The core program exposes 24 operations. The corpus currently covers `InitDex`
-only. Market creation, portfolio, trade, oracle, and liquidation cases are the
-next expansion. The program uses the builtin System and SPL Token programs, so
-this case is Agave-only until the qedsvm adapter registers those programs.
+`cases/percolator-ops.toml` adds five more operations in one lifecycle:
+
+| Step | Operation | What it covers |
+| --- | --- | --- |
+| 0 | `InitDex` | Vault creation and Dex header |
+| 1 | `UpdateCreateFee` | Admin updates the create fee |
+| 2 | `UpdateCreateFee` | A non-admin signer is rejected |
+| 3 | `InitPortfolio` | Fresh portfolio account and monotonic id |
+| 4 | `DepositCollateral` | Token CPI into the Dex vault |
+| 5 | `WithdrawCollateral` | PDA-signed token CPI out of the Dex vault |
+
+The deposit and withdraw steps emit `sol_log_64_` events. The case checks the
+portfolio capital, the Dex vault balance, and the owner token balance after each
+step.
+
+The core program exposes 24 operations. The corpus covers 5 of them. Market
+creation, trade, oracle, insurance, and liquidation are the next expansion.
+
+The top-level case uses the builtin System and SPL Token programs. The
+`cases/qedsvm/percolator-ops.toml` variant loads pinned ELFs and runs on qedsvm.

@@ -42,20 +42,21 @@ picked.
   unknown instruction, executed through the harness.
 - All eight `lean-svm` examples compiled at commit `1f8b057` to sBPF v3:
   Counter, Noop, Vault, HashCheck, Amm, BondingCurve, DutchAuction, and Lending.
-- A working qedsvm adapter and a 10-case cross-implementation pass: Agave and
+- A working qedsvm adapter and an 11-case cross-implementation pass: Agave and
   qedsvm agree on all eight examples, a direct SPL Token and Token-2022 transfer
-  case, and `percolator-lean` `InitDex`. Token programs are loaded from pinned
-  ELFs so both sides run the same bytes.
-- `percolator-lean` `InitDex` in the corpus, including its System and Token CPI
-  vault creation.
+  case, and the `percolator-lean` lifecycle. Token programs are loaded from
+  pinned ELFs so both sides run the same bytes.
+- `percolator-lean` `InitDex` plus a five-operation lifecycle in the corpus:
+  fee update, portfolio creation, collateral deposit, and a PDA-signed
+  collateral withdraw, including System and Token CPIs.
 - A build-diff mode for sBPF v0 versus v3, proven on the Rust counter and a real
   Anchor token vault. The counter has identical behavior with a 6 CU delta per
   step; the Anchor vault has identical state and event data with 14 to 22 CU
   deltas.
 - LeanClient's `leansol` as a third backend. Noop, Vault, and HashCheck agree
   with Agave in Ubuntu CI.
-- Milestone 1 is complete: all eight examples and Percolator `InitDex` are pinned,
-  with Agave reports and a qedsvm-compatible subset.
+- Milestone 1 is complete: all eight examples and the Percolator cases are
+  pinned, with Agave reports and an 11-case qedsvm-compatible subset.
 - A test suite covering the parser, comparator, reports, generator, shrinker,
   corpus runner, LiteSVM backend, protocol adapter, and CLI.
 
@@ -63,8 +64,7 @@ picked.
 
 1. A nightly corpus with a published pass rate and divergence list. The workflow
    and dashboard exist; the published history and triage queue do not.
-2. The remaining Percolator operations. `InitDex` is covered; the core exposes
-   24 operations.
+2. The remaining Percolator operations. 5 of 24 are covered.
 3. A trust report that records the Lean toolchain, compiler commit, program
    hashes, and the exact proof boundary.
 4. A reproducible build attestation tied to `solana-verify`.
@@ -73,7 +73,7 @@ picked.
 
 ### Milestone 1: corpus and first report (4 weeks)
 
-Milestone 1 is complete. The eight `lean-svm` examples and Percolator `InitDex`
+Milestone 1 is complete. The eight `lean-svm` examples and the Percolator cases
 are pinned, the Agave reports are published, and the qedsvm-compatible subset is
 green. The remaining work is:
 

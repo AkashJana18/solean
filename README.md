@@ -22,10 +22,11 @@ repository includes a Lean 4 counter compiled by `lean-svm` at commit `1f8b057`
 and a qedsvm adapter.
 
 All eight `lean-svm` examples are now in the corpus. All eight, plus a direct
-SPL Token and Token-2022 transfer case and the `percolator-lean` `InitDex` case,
-agree between Agave and qedsvm. The token programs are loaded from pinned ELFs,
-so both sides run the same bytes. The remaining differences are 1 to 2 CU per
-CPI step, covered by explicit per-case tolerances. See `docs/FINDINGS.md`.
+SPL Token and Token-2022 transfer case and a five-operation `percolator-lean`
+lifecycle, agree between Agave and qedsvm. The token programs are loaded from
+pinned ELFs, so both sides run the same bytes. The remaining differences are 1
+to 2 CU per CPI step, covered by explicit per-case tolerances. See
+`docs/FINDINGS.md`.
 
 The harness also has a build-diff mode for the sBPF v3 migration: the same case
 runs against two named builds of one program on the same VM. The Rust counter
