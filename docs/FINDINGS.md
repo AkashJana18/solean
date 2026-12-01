@@ -340,7 +340,8 @@ The token fixtures are SPL Token 3.5.0 and Token-2022 11.0.0, copied from the
 `programs/token/README.md`. The 11th case in the suite, the Percolator
 lifecycle, is in the next section.
 
-Evidence: `docs/evidence/qedsvm/token-corpus.json` and `.html`.
+Evidence: `docs/evidence/qedsvm/token-corpus.json` and `.html`. The nightly
+qedsvm job reproduced 11 of 11 on Ubuntu x86-64 on 2026-12-01.
 
 ### Normalization fixes
 
