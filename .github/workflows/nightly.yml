@@ -75,6 +75,7 @@ jobs:
         env:
           QEDSVM_DIR: ${{ github.workspace }}/qedsvm
         run: |
+          mkdir -p target
           ./adapters/qedsvm-adapter/install.sh > target/qedsvm-install.log 2>&1
           tail -n 1 target/qedsvm-install.log > target/qedsvm-adapter-path
           cat target/qedsvm-adapter-path
