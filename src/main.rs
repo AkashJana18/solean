@@ -12,7 +12,7 @@ use solean::backends::perturb::{PerturbBackend, PerturbMode};
 use solean::case::Case;
 use solean::compare::CompareConfig;
 use solean::generate::{generate, write_cases, GenConfig, GenProfile};
-use solean::runner::{run, run_detailed, RunOutput};
+use solean::runner::{run, run_detailed, run_with_fixtures, RunOutput};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -30,6 +30,8 @@ struct Cli {
 enum Command {
     /// Execute a case on a baseline and a candidate backend.
     Run(RunArgs),
+    /// Compare two named builds of the same program on one VM.
+    BuildDiff(BuildDiffArgs),
     /// Parse and resolve a case without executing it.
     Validate(ValidateArgs),
     /// Print the exact request a process backend receives.
@@ -95,6 +97,37 @@ struct ValidateArgs {
     /// Path to the case TOML.
     #[arg(long)]
     case: PathBuf,
+}
+
+#[derive(Debug, clap::Args)]
+struct BuildDiffArgs {
+    /// Path to the build-diff case TOML.
+    #[arg(long)]
+    case: PathBuf,
+    /// Name of the baseline build.
+    #[arg(long)]
+    baseline_build: String,
+    /// Name of the candidate build.
+    #[arg(long)]
+    candidate_build: String,
+    /// Write the JSON report to this path.
+    #[arg(long)]
+    report: Option<PathBuf>,
+    /// Output format on stdout.
+    #[arg(long, value_enum, default_value_t = OutputFormat::Human)]
+    format: OutputFormat,
+    /// Compute-unit difference treated as acceptable.
+    #[arg(long)]
+    cu_tolerance: Option<u64>,
+    /// Do not compare program logs.
+    #[arg(long)]
+    ignore_logs: bool,
+    /// Do not compare compute units.
+    #[arg(long)]
+    ignore_cu: bool,
+    /// Print per-step outcomes and logs to stderr.
+    #[arg(long)]
+    verbose: bool,
 }
 
 #[derive(Debug, clap::Args)]
@@ -212,6 +245,7 @@ fn main() -> ExitCode {
 fn dispatch() -> Result<ExitCode> {
     match Cli::parse().command {
         Command::Run(args) => run_command(args),
+        Command::BuildDiff(args) => build_diff_command(args),
         Command::Validate(args) => validate_command(args),
         Command::Inspect(args) => inspect_command(args),
         Command::Corpus(args) => corpus_command(args),
@@ -247,6 +281,73 @@ fn run_command(args: RunArgs) -> Result<ExitCode> {
     }
 
     let report = output.report;
+
+    if let Some(path) = &args.report {
+        report
+            .write_json(path)
+            .with_context(|| format!("failed to write report to {}", path.display()))?;
+    }
+
+    match args.format {
+        OutputFormat::Human => print!("{}", report.render_human()),
+        OutputFormat::Json => {
+            println!(
+                "{}",
+                report
+                    .to_json()
+                    .context("failed to serialize the JSON report")?
+            );
+        }
+    }
+
+    if report.verdict.passed {
+        Ok(ExitCode::SUCCESS)
+    } else {
+        Ok(ExitCode::from(1))
+    }
+}
+
+fn build_diff_command(args: BuildDiffArgs) -> Result<ExitCode> {
+    let case = Case::load(&args.case)
+        .with_context(|| format!("failed to load case {}", args.case.display()))?;
+    let base_dir = args.case.parent().unwrap_or_else(|| Path::new("."));
+    let fixture = case
+        .prepare(base_dir)
+        .with_context(|| format!("failed to prepare case {}", args.case.display()))?;
+
+    let baseline_fixture = fixture
+        .select_build(&args.baseline_build)
+        .with_context(|| format!("failed to select build {}", args.baseline_build))?;
+    let candidate_fixture = fixture
+        .select_build(&args.candidate_build)
+        .with_context(|| format!("failed to select build {}", args.candidate_build))?;
+
+    let config = CompareConfig {
+        cu_tolerance: args.cu_tolerance.or(case.expect.cu_tolerance).unwrap_or(0),
+        ignore_logs: args.ignore_logs || case.expect.ignore_logs.unwrap_or(false),
+        ignore_cu: args.ignore_cu,
+    };
+
+    let backend = LiteSvmBackend::new();
+    let output = run_with_fixtures(
+        &baseline_fixture,
+        &candidate_fixture,
+        &backend,
+        &backend,
+        config,
+    )
+    .with_context(|| format!("build diff failed for {}", fixture.case_name))?;
+
+    if args.verbose {
+        print_steps(&output, fixture.steps.len());
+    }
+
+    let report = output.report.with_builds(
+        &args.baseline_build,
+        &baseline_fixture,
+        &args.candidate_build,
+        &candidate_fixture,
+    );
 
     if let Some(path) = &args.report {
         report

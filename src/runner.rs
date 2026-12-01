@@ -11,6 +11,8 @@ use crate::report::{BackendInfo, RunReport};
 pub enum RunError {
     #[error(transparent)]
     Backend(#[from] BackendError),
+    #[error("fixture mismatch: {0}")]
+    FixtureMismatch(String),
 }
 
 pub struct RunOutput {
@@ -34,24 +36,46 @@ pub fn run_detailed(
     candidate: &dyn Backend,
     config: CompareConfig,
 ) -> Result<RunOutput, RunError> {
-    let mut baseline_session = baseline.open(fixture)?;
-    let mut candidate_session = candidate.open(fixture)?;
+    run_with_fixtures(fixture, fixture, baseline, candidate, config)
+}
 
-    let mut baseline_steps = Vec::with_capacity(fixture.steps.len());
-    let mut candidate_steps = Vec::with_capacity(fixture.steps.len());
-
-    for (index, step) in fixture.steps.iter().enumerate() {
-        baseline_steps.push(baseline_session.execute(step, index)?);
-        candidate_steps.push(candidate_session.execute(step, index)?);
+/// Run two fixtures that share accounts and steps but may load different
+/// program builds. The baseline fixture defines the report, watch set, and
+/// expectations.
+pub fn run_with_fixtures(
+    baseline_fixture: &Fixture,
+    candidate_fixture: &Fixture,
+    baseline: &dyn Backend,
+    candidate: &dyn Backend,
+    config: CompareConfig,
+) -> Result<RunOutput, RunError> {
+    if baseline_fixture.steps.len() != candidate_fixture.steps.len() {
+        return Err(RunError::FixtureMismatch(format!(
+            "baseline has {} steps, candidate has {}",
+            baseline_fixture.steps.len(),
+            candidate_fixture.steps.len()
+        )));
     }
 
-    let comparison = compare(fixture, &baseline_steps, &candidate_steps, config);
+    let mut baseline_session = baseline.open(baseline_fixture)?;
+    let mut candidate_session = candidate.open(candidate_fixture)?;
+
+    let mut baseline_steps = Vec::with_capacity(baseline_fixture.steps.len());
+    let mut candidate_steps = Vec::with_capacity(candidate_fixture.steps.len());
+
+    for (index, baseline_step) in baseline_fixture.steps.iter().enumerate() {
+        let candidate_step = &candidate_fixture.steps[index];
+        baseline_steps.push(baseline_session.execute(baseline_step, index)?);
+        candidate_steps.push(candidate_session.execute(candidate_step, index)?);
+    }
+
+    let comparison = compare(baseline_fixture, &baseline_steps, &candidate_steps, config);
     let report = RunReport::from_comparison(
-        fixture,
+        baseline_fixture,
         BackendInfo::from_backend(baseline),
         BackendInfo::from_backend(candidate),
         config,
-        fixture.steps.len(),
+        baseline_fixture.steps.len(),
         comparison,
     );
     Ok(RunOutput {

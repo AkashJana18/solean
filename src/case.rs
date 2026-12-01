@@ -85,6 +85,14 @@ impl Serialize for DataSpec {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct BuildSpec {
+    pub name: String,
+    pub path: PathBuf,
+    pub sha256: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ProgramSpec {
     pub name: String,
     pub id: String,
@@ -94,6 +102,9 @@ pub struct ProgramSpec {
     pub path: Option<PathBuf>,
     #[serde(default)]
     pub sha256: Option<String>,
+    /// Named builds of the same program, used by `build-diff`.
+    #[serde(default)]
+    pub builds: Vec<BuildSpec>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -170,6 +181,13 @@ pub struct Case {
 }
 
 #[derive(Debug, Clone)]
+pub struct ResolvedBuild {
+    pub name: String,
+    pub path: PathBuf,
+    pub sha256: String,
+}
+
+#[derive(Debug, Clone)]
 pub struct ResolvedProgram {
     pub name: String,
     pub id: Address,
@@ -177,6 +195,7 @@ pub struct ResolvedProgram {
     pub bytes: Option<Vec<u8>>,
     pub path: Option<PathBuf>,
     pub sha256: Option<String>,
+    pub builds: Vec<ResolvedBuild>,
 }
 
 #[derive(Debug, Clone)]
@@ -225,6 +244,67 @@ pub struct Fixture {
     pub source: Option<PathBuf>,
 }
 
+impl Fixture {
+    /// Every named build across the programs in this fixture.
+    pub fn build_names(&self) -> Vec<String> {
+        let mut names = BTreeSet::new();
+        for program in &self.programs {
+            for build in &program.builds {
+                names.insert(build.name.clone());
+            }
+        }
+        names.into_iter().collect()
+    }
+
+    /// Return a copy of the fixture with every program loaded from the named
+    /// build. The case hash and account/step definitions stay the same.
+    pub fn select_build(&self, name: &str) -> Result<Self, CaseError> {
+        let mut selected = self.clone();
+        let mut found = false;
+        for program in &mut selected.programs {
+            if program.builds.is_empty() {
+                continue;
+            }
+            let build = program
+                .builds
+                .iter()
+                .find(|build| build.name == name)
+                .ok_or_else(|| {
+                    CaseError::Invalid(format!(
+                        "program {:?} has no build {name:?}; available: {}",
+                        program.name,
+                        program
+                            .builds
+                            .iter()
+                            .map(|build| build.name.as_str())
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    ))
+                })?
+                .clone();
+            let bytes = fs::read(&build.path).map_err(|source| CaseError::Io {
+                path: build.path.clone(),
+                source,
+            })?;
+            let digest = sha256_hex(&bytes);
+            if !digest.eq_ignore_ascii_case(&build.sha256) {
+                return Err(CaseError::Invalid(format!(
+                    "program {:?} build {name:?} sha256 mismatch: expected {}, got {digest}",
+                    program.name, build.sha256
+                )));
+            }
+            program.bytes = Some(bytes);
+            program.path = Some(build.path);
+            program.sha256 = Some(build.sha256);
+            found = true;
+        }
+        if !found {
+            return Err(CaseError::Invalid(format!("case has no build {name:?}")));
+        }
+        Ok(selected)
+    }
+}
+
 #[derive(Debug, Error)]
 pub enum CaseError {
     #[error("failed to read {path}: {source}")]
@@ -241,6 +321,16 @@ pub enum CaseError {
     },
     #[error("{0}")]
     Invalid(String),
+}
+
+fn validate_digest(digest: &str, program: &str) -> Result<(), CaseError> {
+    if digest.len() != 64 || !digest.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err(CaseError::Invalid(format!(
+            "program {:?} sha256 must be 64 hex characters",
+            program
+        )));
+    }
+    Ok(())
 }
 
 impl Case {
@@ -299,30 +389,54 @@ impl Case {
                     program.name
                 )));
             }
-            if program.builtin && program.path.is_some() {
+            if program.builtin && (!program.builds.is_empty() || program.path.is_some()) {
                 return Err(CaseError::Invalid(format!(
-                    "program {:?} is builtin and must not have a path",
+                    "program {:?} is builtin and must not have a path or builds",
                     program.name
                 )));
             }
-            if !program.builtin && program.path.is_none() {
-                return Err(CaseError::Invalid(format!(
-                    "program {:?} is not builtin and needs a path",
-                    program.name
-                )));
-            }
-            if !program.builtin && program.sha256.is_none() {
-                return Err(CaseError::Invalid(format!(
-                    "program {:?} is not builtin and needs a sha256 digest",
-                    program.name
-                )));
-            }
-            if let Some(digest) = &program.sha256 {
-                if digest.len() != 64 || !digest.chars().all(|c| c.is_ascii_hexdigit()) {
+            if program.builtin {
+                if let Some(digest) = &program.sha256 {
+                    validate_digest(digest, &program.name)?;
+                }
+            } else if program.builds.is_empty() {
+                if program.path.is_none() {
                     return Err(CaseError::Invalid(format!(
-                        "program {:?} sha256 must be 64 hex characters",
+                        "program {:?} is not builtin and needs a path or builds",
                         program.name
                     )));
+                }
+                if program.sha256.is_none() {
+                    return Err(CaseError::Invalid(format!(
+                        "program {:?} is not builtin and needs a sha256 digest",
+                        program.name
+                    )));
+                }
+                if let Some(digest) = &program.sha256 {
+                    validate_digest(digest, &program.name)?;
+                }
+            } else {
+                if program.path.is_some() || program.sha256.is_some() {
+                    return Err(CaseError::Invalid(format!(
+                        "program {:?} must not mix path or sha256 with builds",
+                        program.name
+                    )));
+                }
+                let mut build_names = BTreeSet::new();
+                for build in &program.builds {
+                    if build.name.trim().is_empty() {
+                        return Err(CaseError::Invalid(format!(
+                            "program {:?} has a build with an empty name",
+                            program.name
+                        )));
+                    }
+                    if !build_names.insert(build.name.clone()) {
+                        return Err(CaseError::Invalid(format!(
+                            "program {:?} has duplicate build {:?}",
+                            program.name, build.name
+                        )));
+                    }
+                    validate_digest(&build.sha256, &program.name)?;
                 }
             }
         }
@@ -439,11 +553,57 @@ impl Case {
         let mut programs = Vec::with_capacity(self.programs.len());
         for program in &self.programs {
             let id = parse_address(&program.id, "program.id")?;
-            let (bytes, path, sha256) = if program.builtin {
+            let (bytes, path, sha256, builds) = if program.builtin {
                 (
                     None,
                     None,
                     program.sha256.as_ref().map(|s| s.to_lowercase()),
+                    Vec::new(),
+                )
+            } else if !program.builds.is_empty() {
+                let mut resolved_builds = Vec::with_capacity(program.builds.len());
+                for build in &program.builds {
+                    let resolved = resolve_path(base_dir, &build.path);
+                    let build_path =
+                        fs::canonicalize(&resolved).map_err(|source| CaseError::Io {
+                            path: resolved,
+                            source,
+                        })?;
+                    let build_bytes = fs::read(&build_path).map_err(|source| CaseError::Io {
+                        path: build_path.clone(),
+                        source,
+                    })?;
+                    let digest = sha256_hex(&build_bytes);
+                    if !digest.eq_ignore_ascii_case(&build.sha256) {
+                        return Err(CaseError::Invalid(format!(
+                            "program {:?} build {:?} sha256 mismatch: expected {}, got {digest}",
+                            program.name, build.name, build.sha256
+                        )));
+                    }
+                    resolved_builds.push(ResolvedBuild {
+                        name: build.name.clone(),
+                        path: build_path,
+                        sha256: digest,
+                    });
+                }
+                let first = resolved_builds
+                    .first()
+                    .ok_or_else(|| {
+                        CaseError::Invalid(format!(
+                            "program {:?} has no builds to select",
+                            program.name
+                        ))
+                    })?
+                    .clone();
+                let bytes = fs::read(&first.path).map_err(|source| CaseError::Io {
+                    path: first.path.clone(),
+                    source,
+                })?;
+                (
+                    Some(bytes),
+                    Some(first.path.clone()),
+                    Some(first.sha256.clone()),
+                    resolved_builds,
                 )
             } else {
                 let relative = program.path.as_ref().ok_or_else(|| {
@@ -467,7 +627,12 @@ impl Case {
                         )));
                     }
                 }
-                (Some(bytes), Some(path), Some(digest))
+                let build = ResolvedBuild {
+                    name: "default".to_string(),
+                    path: path.clone(),
+                    sha256: digest.clone(),
+                };
+                (Some(bytes), Some(path), Some(digest), vec![build])
             };
             programs.push(ResolvedProgram {
                 name: program.name.clone(),
@@ -476,6 +641,7 @@ impl Case {
                 bytes,
                 path,
                 sha256,
+                builds,
             });
         }
 
@@ -888,6 +1054,88 @@ clock_slot = 1_000
         let case = Case::from_toml_str(&raw).unwrap();
         let fixture = case.prepare(".").unwrap();
         assert_eq!(fixture.steps[0].clock_slot, Some(1_000));
+    }
+
+    #[test]
+    fn selects_named_builds() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("v0.so"), b"build v0").unwrap();
+        fs::write(dir.path().join("v3.so"), b"build v3").unwrap();
+        let raw = format!(
+            r#"
+schema_version = 1
+name = "build/select"
+payer = "payer"
+
+[[programs]]
+name = "fixture"
+id = "{SYSTEM}"
+
+[[programs.builds]]
+name = "v0"
+path = "v0.so"
+sha256 = "{}"
+
+[[programs.builds]]
+name = "v3"
+path = "v3.so"
+sha256 = "{}"
+
+[[accounts]]
+name = "payer"
+signer_seed = "payer"
+lamports = 10_000_000_000
+
+[[steps]]
+program = "fixture"
+"#,
+            sha256_hex(b"build v0"),
+            sha256_hex(b"build v3")
+        );
+        let case = Case::from_toml_str(&raw).unwrap();
+        let fixture = case.prepare(dir.path()).unwrap();
+        assert_eq!(fixture.build_names(), vec!["v0", "v3"]);
+        assert_eq!(fixture.programs[0].bytes.as_deref(), Some(&b"build v0"[..]));
+        let selected = fixture.select_build("v3").unwrap();
+        assert_eq!(
+            selected.programs[0].bytes.as_deref(),
+            Some(&b"build v3"[..])
+        );
+        assert!(fixture.select_build("v2").is_err());
+    }
+
+    #[test]
+    fn rejects_mixing_a_path_with_named_builds() {
+        let raw = format!(
+            r#"
+schema_version = 1
+name = "build/mixed"
+payer = "payer"
+
+[[programs]]
+name = "fixture"
+id = "{SYSTEM}"
+path = "v0.so"
+sha256 = "{}"
+
+[[programs.builds]]
+name = "v0"
+path = "v0.so"
+sha256 = "{}"
+
+[[accounts]]
+name = "payer"
+signer_seed = "payer"
+lamports = 10_000_000_000
+
+[[steps]]
+program = "fixture"
+"#,
+            "0".repeat(64),
+            "0".repeat(64)
+        );
+        let error = Case::from_toml_str(&raw).unwrap_err().to_string();
+        assert!(error.contains("must not mix"));
     }
 
     #[test]

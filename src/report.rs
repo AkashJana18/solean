@@ -11,7 +11,7 @@ use crate::case::Fixture;
 use crate::compare::{CompareConfig, Comparison, Divergence, ToleratedDelta};
 use crate::{version, SCHEMA_VERSION};
 
-pub const TRUST_BOUNDARY: &str = "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space.";
+pub const TRUST_BOUNDARY: &str = "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space.";
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ToolInfo {
@@ -53,6 +53,18 @@ pub struct CaseSummary {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct BuildSummary {
+    pub name: String,
+    pub programs: Vec<ProgramSummary>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct BuildReport {
+    pub baseline: BuildSummary,
+    pub candidate: BuildSummary,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct ReportConfig {
     pub cu_tolerance: u64,
     pub ignore_logs: bool,
@@ -79,6 +91,8 @@ pub struct RunReport {
     pub case: CaseSummary,
     pub baseline: BackendInfo,
     pub candidate: BackendInfo,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub builds: Option<BuildReport>,
     pub config: ReportConfig,
     pub steps: StepCounts,
     pub divergences: Vec<Divergence>,
@@ -107,21 +121,13 @@ impl RunReport {
             case: CaseSummary {
                 name: fixture.case_name.clone(),
                 hash: fixture.case_hash.clone(),
-                programs: fixture
-                    .programs
-                    .iter()
-                    .map(|program| ProgramSummary {
-                        name: program.name.clone(),
-                        id: program.id.to_string(),
-                        builtin: program.builtin,
-                        sha256: program.sha256.clone(),
-                    })
-                    .collect(),
+                programs: program_summaries(fixture),
                 accounts: fixture.accounts.len(),
                 steps: fixture.steps.len(),
             },
             baseline,
             candidate,
+            builds: None,
             config: ReportConfig {
                 cu_tolerance: config.cu_tolerance,
                 ignore_logs: config.ignore_logs,
@@ -140,6 +146,27 @@ impl RunReport {
             },
             trust: TRUST_BOUNDARY.to_string(),
         }
+    }
+
+    /// Attach the selected builds for a build-diff report.
+    pub fn with_builds(
+        mut self,
+        baseline_name: &str,
+        baseline: &Fixture,
+        candidate_name: &str,
+        candidate: &Fixture,
+    ) -> Self {
+        self.builds = Some(BuildReport {
+            baseline: BuildSummary {
+                name: baseline_name.to_string(),
+                programs: program_summaries(baseline),
+            },
+            candidate: BuildSummary {
+                name: candidate_name.to_string(),
+                programs: program_summaries(candidate),
+            },
+        });
+        self
     }
 
     pub fn to_json(&self) -> Result<String, serde_json::Error> {
@@ -173,6 +200,12 @@ impl RunReport {
             "candidate: {} {}",
             self.candidate.name, self.candidate.version
         );
+        if let Some(builds) = &self.builds {
+            let _ = writeln!(out, "baseline build: {}", builds.baseline.name);
+            render_build_programs(&mut out, &builds.baseline.programs);
+            let _ = writeln!(out, "candidate build: {}", builds.candidate.name);
+            render_build_programs(&mut out, &builds.candidate.programs);
+        }
         let _ = writeln!(
             out,
             "steps: {} executed, {} compared; accounts watched: {}",
@@ -211,6 +244,34 @@ impl RunReport {
         if let Some(detail) = &divergence.detail {
             let _ = writeln!(out, "  detail:   {detail}");
         }
+    }
+}
+
+fn program_summaries(fixture: &Fixture) -> Vec<ProgramSummary> {
+    fixture
+        .programs
+        .iter()
+        .map(|program| ProgramSummary {
+            name: program.name.clone(),
+            id: program.id.to_string(),
+            builtin: program.builtin,
+            sha256: program.sha256.clone(),
+        })
+        .collect()
+}
+
+fn render_build_programs(out: &mut String, programs: &[ProgramSummary]) {
+    for program in programs {
+        if program.builtin {
+            continue;
+        }
+        let _ = writeln!(
+            out,
+            "  {} {} sha256 {}",
+            program.name,
+            program.id,
+            program.sha256.as_deref().unwrap_or("-")
+        );
     }
 }
 

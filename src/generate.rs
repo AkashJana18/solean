@@ -166,6 +166,7 @@ fn generate_one(config: GenConfig, index: usize) -> Case {
             builtin: true,
             path: None,
             sha256: None,
+            builds: Vec::new(),
         }],
         accounts: vec![
             AccountSpec {
