@@ -315,7 +315,7 @@ unknown instructions, agree across Agave, qedsvm, and LeanClient.
 
 ## 2026-12-01: Token programs and CPI on qedsvm
 
-**Verdict: PASS, 10 of 10 qedsvm-compatible cases, 0 divergences.**
+**Verdict: PASS, 10 token and Lean cases, 0 divergences.**
 
 qedsvm does not dispatch SPL Token or Token-2022 as top-level builtins. Loading
 the programs from ELFs removes that limit. Both sides then execute the same
@@ -337,7 +337,8 @@ took.
 
 The token fixtures are SPL Token 3.5.0 and Token-2022 11.0.0, copied from the
 `litesvm` 0.18.2 crate. Their hashes are pinned in the cases and in
-`programs/token/README.md`.
+`programs/token/README.md`. The 11th case in the suite, the Percolator
+lifecycle, is in the next section.
 
 Evidence: `docs/evidence/qedsvm/token-corpus.json` and `.html`.
 

@@ -19,12 +19,12 @@ Reproduce:
 
 ```bash
 cd adapters/qedsvm-adapter
-./install.sh
+ADAPTER=$(./install.sh)
 cd ../..
 cargo run -- corpus \
   --dir cases/qedsvm \
   --baseline litesvm \
-  --candidate cmd:target/release/qedsvm-adapter
+  --candidate "cmd:$ADAPTER"
 ```
 
 The report includes one nested run report per case, each with its own case hash,
