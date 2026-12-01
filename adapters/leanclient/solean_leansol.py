@@ -71,11 +71,20 @@ def parse_run_output(text: str) -> tuple[str, int | None, list[str], list[tuple[
             if not match:
                 continue
             name, lamports, rest = match.groups()
-            if rest.startswith("(no data)"):
+            if rest.startswith("("):
                 data = b""
             else:
                 token = rest.split()[0] if rest.split() else ""
-                data = bytes.fromhex(token) if token else b""
+                if (
+                    token
+                    and len(token) % 2 == 0
+                    and all(c in "0123456789abcdefABCDEF" for c in token)
+                ):
+                    data = bytes.fromhex(token)
+                else:
+                    raise ValueError(
+                        f"non-hex account data {token!r} in line {line!r}"
+                    )
             accounts.append((name, parse_int(lamports), data))
 
     if result is None:
@@ -213,11 +222,12 @@ def main() -> int:
 
         try:
             result, units, logs, observed = parse_run_output(completed.stdout)
-        except (ValueError, bytes.fromhex) as exc:
+        except ValueError as exc:
             print(
                 f"solean-leanclient: cannot parse step {index}: {exc}",
                 file=sys.stderr,
             )
+            print(completed.stdout, file=sys.stderr)
             return 2
 
         for pubkey, lamports, data in observed:
