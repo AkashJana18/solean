@@ -16,7 +16,7 @@ how that gap gets measured instead of assumed.
 
 ## Status
 
-Version 0.4.0. The differential harness, LiteSVM baseline, process protocol,
+Version 0.4.1. The differential harness, LiteSVM baseline, process protocol,
 generator, shrinker, corpus runner, and reports are working and tested. The
 repository includes a Lean 4 counter compiled by `lean-svm` at commit `1f8b057`
 and a qedsvm adapter.
@@ -30,8 +30,9 @@ creation through System and Token CPIs.
 The harness also has a build-diff mode for the sBPF v3 migration: the same case
 runs against two named builds of one program on the same VM. The Rust counter
 built for v0 and v3 agrees on all four steps, with a 6 CU delta recorded as
-tolerated. See `docs/BUILD_DIFF.md`. Read `SPEC.md` for the contract and the
-trust boundary.
+tolerated. A real Anchor token vault agrees on initialize, deposit, and
+PDA-signed withdraw, with 14 to 22 CU deltas. See `docs/BUILD_DIFF.md`. Read
+`SPEC.md` for the contract and the trust boundary.
 
 ## Quick start
 
@@ -221,6 +222,7 @@ programs/counter/        hand-written Rust sBPF v3 fixture
 programs/lean-counter/   Lean 4 counter compiled by lean-svm
 programs/lean-examples/  Lean 4 Noop, Vault, HashCheck, and token examples
 programs/percolator/     percolator-lean InitDex fixture
+programs/anchor-vault/   real Anchor token vault fixture
 build-diff/              v0 and v3 build pairs
 tests/                   end-to-end tests
 ```

@@ -47,9 +47,10 @@ picked.
   normalization.
 - `percolator-lean` `InitDex` in the corpus, including its System and Token CPI
   vault creation.
-- A build-diff mode for sBPF v0 versus v3, proven on the Rust counter: identical
-  outcome, return data, logs, and account state, with a recorded 6 CU delta per
-  step.
+- A build-diff mode for sBPF v0 versus v3, proven on the Rust counter and a real
+  Anchor token vault. The counter has identical behavior with a 6 CU delta per
+  step; the Anchor vault has identical state and event data with 14 to 22 CU
+  deltas.
 - Milestone 1 is complete: all eight examples and Percolator `InitDex` are pinned,
   with Agave reports and a qedsvm-compatible subset.
 - A test suite covering the parser, comparator, reports, generator, shrinker,

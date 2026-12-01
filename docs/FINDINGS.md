@@ -211,3 +211,35 @@ explain why the bytecode changed; `sbpf-eye` covers that side.
   comparison.
 - The case covers four inputs. It is not a full test suite for the program.
 - A pass is evidence for the tested inputs, not a proof.
+
+## 2026-12-01: Anchor token vault, sBPF v0 versus v3
+
+**Verdict: PASS, 0 divergences, 3 tolerated CU deltas.**
+
+A real Anchor 0.32.1 token vault was built for sBPF v0 and v3 and run through
+initialize, deposit, and PDA-signed withdraw.
+
+| Step | v0 | v3 | Delta |
+| --- | --- | --- | --- |
+| Initialize | success, 26,436 CU | success, 26,414 CU | 22 |
+| Deposit 100 | success, 7,633 CU | success, 7,619 CU | 14 |
+| Withdraw 50 | success, 7,676 CU | success, 7,662 CU | 14 |
+
+The vault state, associated token account, owner token account, token mint,
+logs, and emitted event data are identical. The only differences are the CU
+counts. The case declares a 32 CU tolerance.
+
+This is the first build-diff case with real Anchor account constraints, two
+levels of CPI (the vault calls the token program, and initialize calls the
+associated token account program, which calls the token program), and a
+PDA-signed transfer.
+
+Evidence: `docs/evidence/anchor-vault-v0-v3-build-diff.json`.
+
+Program source: `MidTermDev/lean-Solana-client`, MIT licensed, unchanged.
+
+### What this does not establish
+
+- Both builds run on the same Agave-backed VM.
+- The case covers three transitions, not the full program.
+- A pass is evidence for the tested inputs, not a proof.

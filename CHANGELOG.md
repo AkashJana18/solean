@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 Keep a Changelog, and the project follows semantic versioning once it reaches
 1.0.
 
+## 0.4.1 - 2026-12-01
+
+### Added
+
+- A real Anchor token vault build-diff case covering initialize, deposit, and
+  PDA-signed withdraw.
+- The vault source from `MidTermDev/lean-Solana-client`, MIT licensed, with a
+  reproducible two-target build script.
+- CI steps that run both build-diff cases on every push.
+
+### Result
+
+The Anchor vault passes on v0 and v3 with identical outcomes, account state,
+logs, and event data. Compute units differ by 22 on initialize and 14 on each
+token move, covered by a 32 CU tolerance.
+
 ## 0.4.0 - 2026-12-01
 
 ### Added

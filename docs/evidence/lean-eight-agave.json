@@ -2,7 +2,7 @@
   "schema_version": 1,
   "tool": {
     "name": "solean",
-    "version": "0.4.0"
+    "version": "0.4.1"
   },
   "baseline": {
     "name": "litesvm",
@@ -28,7 +28,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.4.0"
+          "version": "0.4.1"
         },
         "case": {
           "name": "lean/amm",
@@ -80,7 +80,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.4.0"
+          "version": "0.4.1"
         },
         "case": {
           "name": "lean/bonding-curve",
@@ -132,7 +132,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.4.0"
+          "version": "0.4.1"
         },
         "case": {
           "name": "lean/dutch-auction",
@@ -184,7 +184,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.4.0"
+          "version": "0.4.1"
         },
         "case": {
           "name": "lean/lending",
@@ -236,7 +236,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.4.0"
+          "version": "0.4.1"
         },
         "case": {
           "name": "lean/counter/transitions",
@@ -288,7 +288,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.4.0"
+          "version": "0.4.1"
         },
         "case": {
           "name": "lean/hashcheck",
@@ -340,7 +340,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.4.0"
+          "version": "0.4.1"
         },
         "case": {
           "name": "lean/noop",
@@ -392,7 +392,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.4.0"
+          "version": "0.4.1"
         },
         "case": {
           "name": "lean/vault",

@@ -39,6 +39,7 @@ normal `run` or `corpus` commands.
 | Case | Program | Builds | What it covers |
 | --- | --- | --- | --- |
 | `counter-v0-v3.toml` | Rust counter | v0, v3 | Four transitions compared across sBPF versions |
+| `anchor-vault-v0-v3.toml` | Anchor token vault | v0, v3 | Initialize, deposit, PDA-signed withdraw |
 
 ## Program provenance
 
@@ -52,6 +53,9 @@ normal `run` or `corpus` commands.
 - `programs/percolator/percolator.so` is `Percolator.Program` from
   `percolator-lean` at commit `9431d62`. Build it with
   `programs/percolator/build.sh`.
+- `programs/anchor-vault/` is a real Anchor token vault from
+  `MidTermDev/lean-Solana-client`, MIT licensed. Build both targets with
+  `programs/anchor-vault/build.sh`.
 
 All binaries are checked in with pinned SHA-256 digests so CI does not need a
 Solana or Lean toolchain. Rebuilding a fixture requires updating the digest in

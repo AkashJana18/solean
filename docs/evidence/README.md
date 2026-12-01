@@ -88,3 +88,18 @@ Summary: PASS, 0 divergences, 4 tolerated CU deltas of 6 each.
 
 The report includes a `builds` section with both program hashes and the CU
 tolerance from the case.
+
+## anchor-vault-v0-v3-build-diff.json
+
+A real Anchor token vault built for sBPF v0 and v3. Summary: PASS, 0
+divergences, 3 tolerated CU deltas of 22, 14, and 14.
+
+```bash
+./target/debug/solean build-diff \
+  --case build-diff/anchor-vault-v0-v3.toml \
+  --baseline-build v0 \
+  --candidate-build v3
+```
+
+The program source is from `MidTermDev/lean-Solana-client`, MIT licensed. See
+`programs/anchor-vault/README.md`.

@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "tool": {
+    "name": "solean",
+    "version": "0.4.1"
+  },
+  "case": {
+    "name": "anchor-vault/build-diff-v0-v3",
+    "hash": "14f13b1eb2c742cf6f870ddf683de412f7bcc5b60a9ad7be6dceec1c81d98284",
+    "programs": [
+      {
+        "name": "anchor-vault",
+        "id": "7Ygt9ghxooFNu4aH8TbsNpvXVTZUxQx45Dm6dvYQHKYJ",
+        "builtin": false,
+        "sha256": "d160ceb2ddb305c2e342a7f8b8cee98af898087e36cf51982eb1968f09776154"
+      }
+    ],
+    "accounts": 3,
+    "steps": 3
+  },
+  "baseline": {
+    "name": "litesvm",
+    "version": "0.18.2 (Agave 4.3.2)"
+  },
+  "candidate": {
+    "name": "litesvm",
+    "version": "0.18.2 (Agave 4.3.2)"
+  },
+  "builds": {
+    "baseline": {
+      "name": "v0",
+      "programs": [
+        {
+          "name": "anchor-vault",
+          "id": "7Ygt9ghxooFNu4aH8TbsNpvXVTZUxQx45Dm6dvYQHKYJ",
+          "builtin": false,
+          "sha256": "d160ceb2ddb305c2e342a7f8b8cee98af898087e36cf51982eb1968f09776154"
+        }
+      ]
+    },
+    "candidate": {
+      "name": "v3",
+      "programs": [
+        {
+          "name": "anchor-vault",
+          "id": "7Ygt9ghxooFNu4aH8TbsNpvXVTZUxQx45Dm6dvYQHKYJ",
+          "builtin": false,
+          "sha256": "8ee6a9e32fc2332db3e32d2b32ae0b91d93cb9b87567f40cf3c10fec4d76c879"
+        }
+      ]
+    }
+  },
+  "config": {
+    "cu_tolerance": 32,
+    "ignore_logs": false,
+    "ignore_cu": false
+  },
+  "steps": {
+    "executed": 3,
+    "compared": 3
+  },
+  "divergences": [],
+  "tolerated": [
+    {
+      "step": 0,
+      "baseline": 26436,
+      "candidate": 26414,
+      "delta": 22,
+      "tolerance": 32
+    },
+    {
+      "step": 1,
+      "baseline": 7633,
+      "candidate": 7619,
+      "delta": 14,
+      "tolerance": 32
+    },
+    {
+      "step": 2,
+      "baseline": 7676,
+      "candidate": 7662,
+      "delta": 14,
+      "tolerance": 32
+    }
+  ],
+  "verdict": {
+    "passed": true,
+    "divergence_count": 0,
+    "tolerated_count": 3
+  },
+  "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+}

@@ -48,6 +48,31 @@ units differ by 6 per step, which is expected from the encoding changes. The cas
 declares `cu_tolerance = 8` so the delta is recorded instead of treated as a
 failure.
 
+## Real Anchor vault
+
+`build-diff/anchor-vault-v0-v3.toml` uses a small Anchor token vault with a PDA
+state account, an associated token account, an SPL Token deposit signed by the
+owner, and a withdraw signed by the vault PDA.
+
+```bash
+cargo run -- build-diff \
+  --case build-diff/anchor-vault-v0-v3.toml \
+  --baseline-build v0 \
+  --candidate-build v3
+```
+
+Result:
+
+```text
+steps: 3 executed, 3 compared; accounts watched: 3
+verdict: PASS (0 divergences, 3 tolerated delta(s))
+```
+
+Initialize, deposit, and withdraw all succeed on both builds. The CU deltas are
+22 for initialize and 14 for each token move. The case declares a 32 CU
+tolerance. The program source is from `MidTermDev/lean-Solana-client`, MIT
+licensed, and is unchanged. See `programs/anchor-vault/README.md`.
+
 ## Case format
 
 A program can declare named builds instead of a single path:
@@ -103,4 +128,6 @@ the build, the other checks the result.
   comparison.
 - The case must declare the accounts and instructions. It does not generate a
   full test suite for an arbitrary program.
+- The suite currently covers a raw counter and one Anchor token vault. More
+  programs, especially token and CPI heavy ones, are needed.
 - A pass is evidence for the tested inputs, not a proof. See `docs/TRUST.md`.
