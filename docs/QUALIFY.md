@@ -58,8 +58,8 @@ Each job uploads its JSON summaries and HTML dashboards. The pass rate is the
 job, so a red nightly run is the published signal.
 
 Local timing on an M-series laptop: 1,000 generated cases on Agave take about 50
-seconds. The qedsvm job builds the Lean VM on the first run and caches `.lake`
-afterwards. The LeanClient job is slower because each case starts a process.
+seconds. The qedsvm job builds the Lean VM on the first run and caches the checkout and
+its `.lake` build afterwards. The LeanClient job is slower because each case starts a process.
 
 ## What the gate covers
 

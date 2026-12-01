@@ -68,9 +68,9 @@ jobs:
       - name: Cache qedsvm build
         uses: actions/cache@v4
         with:
-          path: qedsvm/.lake
-          key: qedsvm-${{ hashFiles('adapters/qedsvm-adapter/install.sh') }}
-          restore-keys: qedsvm-
+          path: qedsvm
+          key: qedsvm-v2-${{ hashFiles('adapters/qedsvm-adapter/install.sh') }}
+          restore-keys: qedsvm-v2-
       - name: Build adapter
         env:
           QEDSVM_DIR: ${{ github.workspace }}/qedsvm
