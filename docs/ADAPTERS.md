@@ -82,8 +82,12 @@ Response:
 Rules:
 
 - Return exactly one step observation per request step, in order.
-- Snapshot every account in the request's account list after the step. Do not add
-  accounts that were not in the request.
+- Snapshot every account in the request's account list that exists after the
+  step. Omit an account with zero lamports, because Agave purges it at the
+  transaction boundary. Do not add accounts that were not in the request.
+- Apply the step's `clock_slot`, when present, to the VM's Clock sysvar before
+  execution. Leaving the clock at its default is a backend difference, not a
+  program difference.
 - Normalize errors into `custom`, `vm`, or `backend`. Do not put a backend
   diagnostic in `custom`.
 - Compute units must be the VM's own accounting, not a wall-clock estimate.
@@ -111,7 +115,8 @@ It is the reference for a new adapter. The flow is:
 3. Seed every declared account into a mutable account map.
 4. For each step, build the instruction and pass the step's accounts to the VM.
 5. Replace the account map entries from the VM's resulting accounts.
-6. Snapshot every request account, sorted by pubkey.
+6. Snapshot every request account that exists, sorted by pubkey. Omit a
+   zero-lamport account: the baseline treats it as closed.
 7. Serialize one step observation per request step.
 
 The qedsvm adapter also has a `build.rs` that calls `qedsvm-buildscript` to emit
@@ -148,8 +153,8 @@ cargo run -- corpus \
 
 - [ ] The adapter exits non-zero on a programming error and zero on a valid run.
 - [ ] The response has one step per request step.
-- [ ] Every request account appears in every snapshot, including accounts with
-      zero lamports and empty data.
+- [ ] Every request account that exists appears in every snapshot. An account
+      with zero lamports is closed and omitted.
 - [ ] Custom error codes are preserved exactly.
 - [ ] Logs are the VM's logs, not a summary.
 - [ ] Compute units are reported in the VM's accounting units.

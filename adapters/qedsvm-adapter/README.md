@@ -43,7 +43,9 @@ cargo run -- run \
 
 The adapter implements `docs/ADAPTERS.md`. It registers non-builtin programs,
 seeds the declared accounts, executes each step through `qedsvm::Svm`, updates
-the account map from `resulting_accounts`, and snapshots every request account.
+the account map from `resulting_accounts`, and snapshots every request account
+that exists. It applies a step's `clock_slot` by rebuilding the VM with the
+pinned default sysvars and the requested Clock slot.
 
 ## Limits
 
@@ -51,6 +53,9 @@ the account map from `resulting_accounts`, and snapshots every request account.
 - qedsvm's coverage is path and feature scoped. An `SvmError` becomes a backend
   error, not a behavioral divergence.
 - Builtin programs are passed through to qedsvm's native models. If a builtin is
-  not modeled, the adapter fails closed.
+  not modeled, the adapter fails closed. SPL Token and Token-2022 are loaded from
+  ELFs as non-builtin programs instead.
 - The adapter reports qedsvm's own compute-unit accounting. A CU difference
   against Agave is evidence, not automatically a bug in either implementation.
+- The sysvar defaults are pinned to the qedsvm revision in `install.sh`. A
+  different revision needs a matching sysvar buffer check.

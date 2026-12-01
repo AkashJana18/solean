@@ -10,7 +10,7 @@ use std::str::FromStr;
 
 use anyhow::{bail, Context, Result};
 use base64::Engine;
-use qedsvm::{vm_fault_name, InstructionResult, ProgramResult, Svm};
+use qedsvm::{vm_fault_name, InstructionResult, ProgramResult, Svm, SysvarWire};
 use serde::{Deserialize, Serialize};
 use solana_account::{Account, AccountSharedData, ReadableAccount};
 use solana_instruction::{AccountMeta, Instruction};
@@ -60,7 +60,7 @@ struct Step {
     accounts: Vec<Meta>,
     data: String,
     #[serde(default, rename = "clock_slot")]
-    _clock_slot: Option<u64>,
+    clock_slot: Option<u64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -124,8 +124,7 @@ fn run() -> Result<()> {
         );
     }
 
-    let mut svm = Svm::new();
-
+    let mut programs: Vec<(Pubkey, Vec<u8>)> = Vec::new();
     for program in &request.programs {
         if program.builtin {
             continue;
@@ -146,7 +145,7 @@ fn run() -> Result<()> {
             }
         }
         let id = parse_pubkey(&program.id)?;
-        svm.add_program(&id, &bytes);
+        programs.push((id, bytes));
     }
 
     let mut accounts: HashMap<Pubkey, AccountSharedData> = HashMap::new();
@@ -164,7 +163,11 @@ fn run() -> Result<()> {
     }
 
     let mut steps = Vec::with_capacity(request.steps.len());
+    let mut clock_slot: Option<u64> = None;
     for (index, step) in request.steps.iter().enumerate() {
+        if let Some(slot) = step.clock_slot {
+            clock_slot = Some(slot);
+        }
         let program_id = parse_pubkey(&step.program_id)?;
         let metas = step
             .accounts
@@ -193,6 +196,14 @@ fn run() -> Result<()> {
             })
             .collect::<Result<Vec<_>>>()?;
 
+        let mut svm = Svm::new();
+        for (id, bytes) in &programs {
+            svm.add_program(id, bytes);
+        }
+        if let Some(slot) = clock_slot {
+            svm = svm.with_sysvars(sysvars_at_slot(slot));
+        }
+
         let result = svm
             .process_instruction(&instruction, &pairs)
             .with_context(|| format!("qedsvm failed at step {index} for {}", request.case_name))?;
@@ -213,6 +224,46 @@ fn run() -> Result<()> {
     Ok(())
 }
 
+/// qedsvm's default sysvars with the clock slot replaced.
+///
+/// The byte layouts match the pinned defaults in `SVM/Syscalls/SysvarData.lean`
+/// at the qedsvm revision this adapter targets. A case's `clock_slot` only
+/// changes the clock, which is what the Agave baseline does.
+fn sysvars_at_slot(slot: u64) -> SysvarWire {
+    let mut clock = Vec::with_capacity(40);
+    clock.extend_from_slice(&slot.to_le_bytes());
+    clock.resize(40, 0);
+
+    let mut schedule = Vec::with_capacity(33);
+    schedule.extend_from_slice(&432_000u64.to_le_bytes());
+    schedule.extend_from_slice(&432_000u64.to_le_bytes());
+    schedule.resize(33, 0);
+
+    let rent: [u8; 17] = [
+        0x30, 0x1b, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xf0, 0x3f, 0x32,
+    ];
+
+    // `SlotHashes` default: a bincode Vec with one zero entry.
+    let mut slot_hashes = vec![0u8; 20_488];
+    slot_hashes[1] = 2;
+
+    // `StakeHistory` default: a bincode Vec with one zero entry.
+    let mut stake_history = vec![0u8; 40];
+    stake_history[0] = 1;
+
+    SysvarWire {
+        clock,
+        rent: rent.to_vec(),
+        epoch_schedule: schedule,
+        epoch_rewards: vec![0u8; 81],
+        last_restart_slot: vec![0u8; 8],
+        slot_hashes,
+        stake_history,
+        total_stake: 0,
+        vote_stake: Vec::new(),
+    }
+}
+
 fn observe(
     request: &Request,
     accounts: &HashMap<Pubkey, AccountSharedData>,
@@ -231,9 +282,20 @@ fn observe(
             ProgramResult::ProgramError(error) => Outcome::Vm {
                 name: format!("{error:?}"),
             },
-            ProgramResult::Failure { exit_code } => Outcome::Vm {
-                name: format!("exit_code:{exit_code}"),
-            },
+            ProgramResult::Failure { exit_code } => {
+                // Agave decodes a nonzero low-half r0 as `ProgramError::Custom`.
+                // qedsvm keeps it as a raw exit code, so normalize it here instead
+                // of reporting a VM fault that the baseline never produced.
+                if *exit_code <= u64::from(u32::MAX) {
+                    Outcome::Custom {
+                        code: *exit_code as u32,
+                    }
+                } else {
+                    Outcome::Vm {
+                        name: format!("exit_code:{exit_code}"),
+                    }
+                }
+            }
             ProgramResult::OutOfBudget => Outcome::Vm {
                 name: "out_of_budget".to_string(),
             },
@@ -249,6 +311,11 @@ fn observe(
             continue;
         };
         if let Some(state) = accounts.get(&pubkey) {
+            // Agave purges a zero-lamport account at the transaction boundary.
+            // qedsvm keeps the map entry, so drop it to match the observation.
+            if state.lamports() == 0 {
+                continue;
+            }
             observed.push(AccountObservation {
                 pubkey: pubkey.to_string(),
                 lamports: state.lamports(),
