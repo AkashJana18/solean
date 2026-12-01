@@ -155,6 +155,7 @@ impl CmdRequest {
 pub struct CmdBackend {
     command: String,
     args: Vec<String>,
+    name: String,
 }
 
 impl CmdBackend {
@@ -162,6 +163,7 @@ impl CmdBackend {
         Self {
             command: command.into(),
             args: Vec::new(),
+            name: "cmd".to_string(),
         }
     }
 
@@ -169,13 +171,19 @@ impl CmdBackend {
         Self {
             command: command.into(),
             args,
+            name: "cmd".to_string(),
         }
+    }
+
+    pub fn with_name(mut self, name: impl Into<String>) -> Self {
+        self.name = name.into();
+        self
     }
 }
 
 impl Backend for CmdBackend {
     fn name(&self) -> &str {
-        "cmd"
+        &self.name
     }
 
     fn version(&self) -> String {

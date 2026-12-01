@@ -66,6 +66,9 @@ struct RunArgs {
     /// Extra argument passed to the candidate command, repeatable.
     #[arg(long = "candidate-arg", allow_hyphen_values = true)]
     candidate_args: Vec<String>,
+    /// Display name for a process candidate backend.
+    #[arg(long)]
+    candidate_name: Option<String>,
     /// Write the JSON report to this path.
     #[arg(long)]
     report: Option<PathBuf>,
@@ -270,8 +273,12 @@ fn run_command(args: RunArgs) -> Result<ExitCode> {
         ignore_cu: args.ignore_cu,
     };
 
-    let baseline = make_backend(&args.baseline, &args.baseline_args)?;
-    let candidate = make_backend(&args.candidate, &args.candidate_args)?;
+    let baseline = make_backend(&args.baseline, &args.baseline_args, None)?;
+    let candidate = make_backend(
+        &args.candidate,
+        &args.candidate_args,
+        args.candidate_name.as_deref(),
+    )?;
 
     let output = run_detailed(&fixture, baseline.as_ref(), candidate.as_ref(), config)
         .with_context(|| format!("run failed for {}", fixture.case_name))?;
@@ -437,8 +444,8 @@ fn inspect_command(args: ValidateArgs) -> Result<ExitCode> {
 }
 
 fn corpus_command(args: CorpusArgs) -> Result<ExitCode> {
-    let baseline = make_backend(&args.baseline, &args.baseline_args)?;
-    let candidate = make_backend(&args.candidate, &args.candidate_args)?;
+    let baseline = make_backend(&args.baseline, &args.baseline_args, None)?;
+    let candidate = make_backend(&args.candidate, &args.candidate_args, None)?;
     let config = CompareConfig {
         cu_tolerance: args.cu_tolerance.unwrap_or(0),
         ignore_logs: args.ignore_logs,
@@ -524,8 +531,8 @@ fn shrink_command(args: ShrinkArgs) -> Result<ExitCode> {
         ignore_logs: args.ignore_logs || case.expect.ignore_logs.unwrap_or(false),
         ignore_cu: args.ignore_cu,
     };
-    let baseline = make_backend(&args.baseline, &args.baseline_args)?;
-    let candidate = make_backend(&args.candidate, &args.candidate_args)?;
+    let baseline = make_backend(&args.baseline, &args.baseline_args, None)?;
+    let candidate = make_backend(&args.candidate, &args.candidate_args, None)?;
 
     let original = run(&fixture, baseline.as_ref(), candidate.as_ref(), config)
         .with_context(|| format!("run failed for {}", fixture.case_name))?;
@@ -605,7 +612,7 @@ fn mock_backend_command(args: MockArgs) -> Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-fn make_backend(spec: &str, args: &[String]) -> Result<Box<dyn Backend>> {
+fn make_backend(spec: &str, args: &[String], name: Option<&str>) -> Result<Box<dyn Backend>> {
     if spec == "litesvm" {
         return Ok(Box::new(LiteSvmBackend::new()));
     }
@@ -618,7 +625,11 @@ fn make_backend(spec: &str, args: &[String]) -> Result<Box<dyn Backend>> {
         if command.is_empty() {
             bail!("cmd backend needs a command path");
         }
-        return Ok(Box::new(CmdBackend::with_args(command, args.to_vec())));
+        let backend = CmdBackend::with_args(command, args.to_vec());
+        return Ok(Box::new(match name {
+            Some(name) => backend.with_name(name),
+            None => backend,
+        }));
     }
     bail!("unknown backend {spec:?}; use litesvm, perturb:<mode>, or cmd:<path>")
 }

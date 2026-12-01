@@ -75,6 +75,8 @@ fn a_process_backend_is_compared_through_the_protocol() {
             "litesvm",
             "--candidate",
             &candidate,
+            "--candidate-name",
+            "leanclient",
             "--candidate-arg",
             "__mock-backend",
             "--candidate-arg",
@@ -86,6 +88,7 @@ fn a_process_backend_is_compared_through_the_protocol() {
         ])
         .assert()
         .code(1)
+        .stdout(predicate::str::contains("candidate: leanclient"))
         .stdout(predicate::str::contains("[outcome]"))
         .stdout(predicate::str::contains("custom(6001)"));
 }
