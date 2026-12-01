@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "tool": {
+    "name": "solean",
+    "version": "0.5.0"
+  },
+  "case": {
+    "name": "lean/vault",
+    "hash": "851ef58162f741ace444ab8b465fa1de48ddf7ca03b3c37f0848f4db121d88d4",
+    "programs": [
+      {
+        "name": "lean-vault",
+        "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+        "builtin": false,
+        "sha256": "5d882ab960f2a664937023f091ecb1171553157b9c5d06d79afd320ee1501bba"
+      }
+    ],
+    "accounts": 3,
+    "steps": 1
+  },
+  "baseline": {
+    "name": "litesvm",
+    "version": "0.18.2 (Agave 4.3.2)"
+  },
+  "candidate": {
+    "name": "leanclient",
+    "version": "python3 adapters/leanclient/solean_leansol.py"
+  },
+  "config": {
+    "cu_tolerance": 0,
+    "ignore_logs": false,
+    "ignore_cu": false
+  },
+  "steps": {
+    "executed": 1,
+    "compared": 1
+  },
+  "divergences": [],
+  "tolerated": [],
+  "verdict": {
+    "passed": true,
+    "divergence_count": 0,
+    "tolerated_count": 0
+  },
+  "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+}
