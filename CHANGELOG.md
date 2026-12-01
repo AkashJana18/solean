@@ -4,6 +4,31 @@ All notable changes to this project are documented here. The format follows
 Keep a Changelog, and the project follows semantic versioning once it reaches
 1.0.
 
+## 0.3.0 - 2026-12-01
+
+### Added
+
+- All eight `lean-svm` examples now have pinned cases. Counter, Noop, Vault, and
+  HashCheck live under `cases/qedsvm`; Amm, BondingCurve, DutchAuction, and
+  Lending live at the top level.
+- `percolator-lean` `InitDex` case with a 92 KB sBPF v3 fixture.
+- Per-step `clock_slot` in the case format, used by the Lending case.
+- `--verbose` run output with per-step outcomes and logs.
+- Agave-only corpus reports for the eight examples and the Percolator case.
+
+### Fixed
+
+- qedsvm-compatible cases moved to `cases/qedsvm` so a qedsvm run does not pick
+  up token-heavy cases that need SPL Token or Token-2022 builtins.
+- The qedsvm adapter accepts the optional `clock_slot` field.
+
+### Known limitations
+
+- qedsvm's Rust `Svm` does not dispatch the builtin System, SPL Token, or
+  Token-2022 programs as top-level programs. Amm, BondingCurve, DutchAuction,
+  Lending, and Percolator `InitDex` are Agave-only.
+- The Percolator case covers `InitDex` only. The core program exposes 24 ops.
+
 ## 0.2.0 - 2026-12-01
 
 ### Added

@@ -2,11 +2,11 @@
   "schema_version": 1,
   "tool": {
     "name": "solean",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "case": {
     "name": "lean/counter/transitions",
-    "hash": "78cecc94bc5ae183be7fe1aa5b2b2f3313d7d733dfa927d11b0284df77ad7f4f",
+    "hash": "77eb5b158dde79f240ab4b503a5fe94a8b9694d0334368f8a43626093fc6e2e2",
     "programs": [
       {
         "name": "lean-counter",

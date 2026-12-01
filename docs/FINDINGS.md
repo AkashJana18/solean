@@ -119,3 +119,62 @@ failure, account data, return data, logs, and compute units.
 - The clock is fixed. Programs that depend on wall-clock time need a scenario
   with an explicit clock, not the default.
 - A pass is evidence for the tested inputs, not a proof.
+
+## 2026-12-01: Eight examples and Percolator InitDex
+
+**Verdict: 8 of 8 `lean-svm` examples pass on Agave. 4 of 8 also pass on qedsvm.
+Percolator `InitDex` passes on Agave.**
+
+| Program | Case | Agave | qedsvm |
+| --- | --- | --- | --- |
+| Counter | `cases/qedsvm/lean-counter.toml` | pass | pass |
+| Noop | `cases/qedsvm/lean-noop.toml` | pass | pass |
+| Vault | `cases/qedsvm/lean-vault.toml` | pass | pass |
+| HashCheck | `cases/qedsvm/lean-hashcheck.toml` | pass | pass |
+| Amm | `cases/lean-amm.toml` | pass | not run |
+| BondingCurve | `cases/lean-bonding-curve.toml` | pass | not run |
+| DutchAuction | `cases/lean-dutch-auction.toml` | pass | not run |
+| Lending | `cases/lean-lending.toml` | pass | not run |
+| Percolator `InitDex` | `cases/percolator-init-dex.toml` | pass | not run |
+
+Evidence:
+
+- `docs/evidence/lean-eight-agave.json`
+- `docs/evidence/lean-corpus-qedsvm.json`
+- `docs/evidence/percolator-init-dex-agave.json`
+
+### What the token cases exercise
+
+- **Amm** runs `InitPool`, `AddLiquidity`, `SwapExactIn`, and
+  `RemoveLiquidity` against a classic SPL Token mint and a Token-2022 mint.
+- **BondingCurve** runs `InitCurve`, `Buy`, and `Sell` with Token-2022 mint and
+  burn against virtual reserves.
+- **DutchAuction** creates a Token-2022 NFT auction and executes `BuyNow` with a
+  PDA-signed escrow transfer.
+- **Lending** runs `InitMarket`, `Deposit`, a rejected over-borrow, a valid
+  borrow, `Liquidate` after 100 slots of interest, and `Repay`.
+- **Percolator `InitDex`** validates the quote mint and fee vault, creates the
+  `DexVault` PDA with System transfer, allocate, and assign, and initializes it
+  with SPL Token.
+
+### Findings
+
+1. Token account state can be seeded directly. The cases write the canonical
+   82-byte mint and 165-byte token account layouts instead of replaying token
+   initialization instructions. The program's CPIs then operate on the same
+   state Agave would produce.
+2. Lending needs two clock values. The case schema now supports a per-step
+   `clock_slot`; Lending starts at slot 1000 and liquidates at slot 1100 after
+   100 slots of interest.
+3. Percolator `InitDex` is a real CPI test. It executes three System CPIs and one
+   Token CPI and consumes 5,603 CU on Agave.
+4. qedsvm's Rust `Svm` does not dispatch builtin System, SPL Token, or Token-2022
+   as top-level programs. The token and Percolator cases return backend errors
+   with that adapter, not behavioral divergences.
+
+### What this does not establish
+
+- It does not prove that any of the programs are correct.
+- The qedsvm results cover only the four programs it can execute.
+- Percolator coverage is `InitDex` only. The core exposes 24 operations.
+- A pass is evidence for the tested inputs, not a proof.

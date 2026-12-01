@@ -2,7 +2,7 @@
   "schema_version": 1,
   "tool": {
     "name": "solean",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "baseline": {
     "name": "litesvm",
@@ -20,7 +20,7 @@
   },
   "cases": [
     {
-      "path": "cases/lean-counter.toml",
+      "path": "cases/qedsvm/lean-counter.toml",
       "name": "lean/counter/transitions",
       "status": "pass",
       "divergences": 0,
@@ -28,11 +28,11 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.2.0"
+          "version": "0.3.0"
         },
         "case": {
           "name": "lean/counter/transitions",
-          "hash": "78cecc94bc5ae183be7fe1aa5b2b2f3313d7d733dfa927d11b0284df77ad7f4f",
+          "hash": "77eb5b158dde79f240ab4b503a5fe94a8b9694d0334368f8a43626093fc6e2e2",
           "programs": [
             {
               "name": "lean-counter",
@@ -72,7 +72,7 @@
       }
     },
     {
-      "path": "cases/lean-hashcheck.toml",
+      "path": "cases/qedsvm/lean-hashcheck.toml",
       "name": "lean/hashcheck",
       "status": "pass",
       "divergences": 0,
@@ -80,11 +80,11 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.2.0"
+          "version": "0.3.0"
         },
         "case": {
           "name": "lean/hashcheck",
-          "hash": "a9a0edd301f748254be124dc6e80218067b87dc20e95462e4da9a3a780e850ed",
+          "hash": "1ea8ae7bad25ce4b2fef860b89181770b149a206fbff44fa96d1f7f5f93abcbd",
           "programs": [
             {
               "name": "lean-hashcheck",
@@ -124,7 +124,7 @@
       }
     },
     {
-      "path": "cases/lean-noop.toml",
+      "path": "cases/qedsvm/lean-noop.toml",
       "name": "lean/noop",
       "status": "pass",
       "divergences": 0,
@@ -132,11 +132,11 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.2.0"
+          "version": "0.3.0"
         },
         "case": {
           "name": "lean/noop",
-          "hash": "056016d5a60388ac65a10601c42368eb1ecb3c76fe3f467d4ad4f4102fe343ea",
+          "hash": "554e77115468c2566aec9e5a05cb9e195248c5bb41ca10d75945104ad8295aef",
           "programs": [
             {
               "name": "lean-noop",
@@ -176,7 +176,7 @@
       }
     },
     {
-      "path": "cases/lean-vault.toml",
+      "path": "cases/qedsvm/lean-vault.toml",
       "name": "lean/vault",
       "status": "pass",
       "divergences": 0,
@@ -184,11 +184,11 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.2.0"
+          "version": "0.3.0"
         },
         "case": {
           "name": "lean/vault",
-          "hash": "ee691ff59ccf9d8fe88ac3153ade4e3439f397c6a268a68b18899c4f3844683d",
+          "hash": "48c03b5fbca9481bd794ca94f0d61536bcc014780867479ca0e30091926d0a2f",
           "programs": [
             {
               "name": "lean-vault",

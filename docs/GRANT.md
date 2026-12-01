@@ -39,32 +39,39 @@ picked.
 - Corpus runs with per-case reports and CI-friendly exit codes.
 - A custom sBPF v3 fixture that mutates account data, returns data, and rejects an
   unknown instruction, executed through the harness.
-- Four Lean 4 examples compiled by `lean-svm` at commit `1f8b057` to sBPF v3:
-  Counter, Noop, Vault, and HashCheck.
+- All eight `lean-svm` examples compiled at commit `1f8b057` to sBPF v3:
+  Counter, Noop, Vault, HashCheck, Amm, BondingCurve, DutchAuction, and Lending.
 - A working qedsvm adapter and a four-program cross-implementation pass: Agave
-  and qedsvm agree on all four, including the Counter's two failure paths, after
-  log-framing, fee, clock, and transaction normalization.
+  and qedsvm agree on Counter, Noop, Vault, and HashCheck, including the
+  Counter's two failure paths, after log-framing, fee, clock, and transaction
+  normalization.
+- `percolator-lean` `InitDex` in the corpus, including its System and Token CPI
+  vault creation.
+- Milestone 1 is complete: all eight examples and Percolator `InitDex` are pinned,
+  with Agave reports and a qedsvm-compatible subset.
 - A test suite covering the parser, comparator, reports, generator, shrinker,
   corpus runner, LiteSVM backend, protocol adapter, and CLI.
 
 ## What is missing
 
-1. A pinned corpus of the token-heavy Lean examples (`Amm`, `Lending`,
-   `DutchAuction`, `BondingCurve`) and `percolator-lean`. Four of the eight
-   examples and the qedsvm adapter are already integrated.
+1. Token-program support in the qedsvm adapter so the four token-heavy examples
+   and Percolator can run cross-implementation. qedsvm does not dispatch builtin
+   SPL Token or Token-2022 as top-level programs yet.
 2. A nightly corpus with a published pass rate and divergence list.
-3. A trust report that records the Lean toolchain, compiler commit, program
+3. The remaining Percolator operations. `InitDex` is covered; the core exposes
+   24 operations.
+4. A trust report that records the Lean toolchain, compiler commit, program
    hashes, and the exact proof boundary.
-4. A reproducible build attestation tied to `solana-verify`.
+5. A reproducible build attestation tied to `solana-verify`.
 
 ## Milestones
 
 ### Milestone 1: corpus and first report (4 weeks)
 
-The qedsvm adapter is working. This milestone:
+Milestone 1 is complete. The eight `lean-svm` examples and Percolator `InitDex`
+are pinned, the Agave reports are published, and the qedsvm-compatible subset is
+green. The remaining work is:
 
-- Add the remaining token-heavy `lean-svm` examples and `percolator-lean` to the
-  pinned corpus.
 - Publish the first full conformance report with hashes and versions.
 - Triage every divergence and file upstream issues with minimized cases.
 - Reproduce the run on a second machine or CI runner.

@@ -162,6 +162,8 @@ Rules:
 - A step references a program by name and accounts by name. Literal pubkeys are
   accepted for interoperability, but named references are preferred.
 - Data uses `hex:`, `base64:`, or `utf8:` prefixes. `""` means empty.
+- A step can set `clock_slot = N` to set the Clock sysvar before execution.
+  Omitting it keeps the environment clock, which starts at slot 1.
 - The watch set is the union of declared accounts and step account references.
 - Unknown fields are rejected.
 
@@ -244,10 +246,11 @@ For each step, compare in this order:
    instruction-level backend does not. The comparator adds the cumulative fee
    reported by each backend back to the payer on that side before comparing
    lamports. A transaction fee is not a program divergence.
-6. **Environment**: the Agave baseline pins the Clock sysvar to slot 1 with all
-   other fields zero, matching qedsvm's Mollusk-derived default. The baseline
-   advances the blockhash before each step, so a repeated instruction is a
-   distinct transaction and signature deduplication is not compared.
+6. **Environment**: the Agave baseline starts with the Clock sysvar at slot 1
+   with all other fields zero, matching qedsvm's Mollusk-derived default. A step
+   can override the slot with `clock_slot`. The baseline advances the blockhash
+   before each step, so a repeated instruction is a distinct transaction and
+   signature deduplication is not compared.
 
 After the last step, compare every account in the watch set:
 

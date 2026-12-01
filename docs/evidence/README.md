@@ -6,8 +6,8 @@ Archived reports that are small enough to read and specific enough to check.
 
 | Field | Value |
 | --- | --- |
-| Case | `cases/lean-counter.toml` |
-| Case hash | `78cecc94bc5ae183be7fe1aa5b2b2f3313d7d733dfa927d11b0284df77ad7f4f` |
+| Case | `cases/qedsvm/lean-counter.toml` |
+| Case hash | `77eb5b158dde79f240ab4b503a5fe94a8b9694d0334368f8a43626093fc6e2e2` |
 | Program | `lean-svm` `Examples.Counter` at `1f8b057`, Lean 4.36.0 |
 | Program SHA-256 | `3471f8b58586f753fe2cb86d82640a181dece639f337759095d733f160719e7b` |
 | Baseline | LiteSVM 0.18.2, Agave 4.3.2 |
@@ -38,11 +38,38 @@ Reproduce:
 
 ```bash
 ./target/debug/solean corpus \
-  --dir cases \
-  --filter lean \
+  --dir cases/qedsvm \
   --baseline litesvm \
   --candidate cmd:target/release/qedsvm-adapter
 ```
 
 The report includes one nested run report per case, each with its own case hash,
 program hash, backend versions, and trust boundary.
+
+## lean-eight-agave.json
+
+All eight `lean-svm` examples compared on Agave. Summary: 8 total, 8 passed,
+0 failed, 0 errors.
+
+```bash
+./target/debug/solean corpus \
+  --dir cases \
+  --filter lean \
+  --baseline litesvm \
+  --candidate litesvm
+```
+
+Four of the eight also pass qedsvm. The four token-heavy examples use builtin
+SPL Token or Token-2022, which qedsvm does not model as top-level programs.
+
+## percolator-init-dex-agave.json
+
+`percolator-lean` `InitDex` compared on Agave. It creates the `DexVault` PDA
+through three System CPIs and one Token CPI and consumes 5,603 CU.
+
+```bash
+./target/debug/solean run \
+  --case cases/percolator-init-dex.toml \
+  --baseline litesvm \
+  --candidate litesvm
+```

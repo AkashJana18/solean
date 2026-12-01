@@ -16,15 +16,16 @@ how that gap gets measured instead of assumed.
 
 ## Status
 
-Version 0.2.0. The differential harness, LiteSVM baseline, process protocol,
+Version 0.3.0. The differential harness, LiteSVM baseline, process protocol,
 generator, shrinker, corpus runner, and reports are working and tested. The
 repository includes a Lean 4 counter compiled by `lean-svm` at commit `1f8b057`
 and a qedsvm adapter.
 
-Four Lean programs now pass cross-implementation comparison: Counter, Noop,
-Vault, and HashCheck all agree between Agave and qedsvm after documented
-log-framing, fee, clock, and transaction-normalization rules. See
-`docs/FINDINGS.md` and `docs/evidence/lean-corpus-qedsvm.json`. Read `SPEC.md`
+All eight `lean-svm` examples are now in the corpus. Counter, Noop, Vault, and
+HashCheck agree between Agave and qedsvm. Amm, BondingCurve, DutchAuction, and
+Lending pass on Agave but need token programs that qedsvm does not model. The
+`percolator-lean` `InitDex` case also passes on Agave, including the vault PDA
+creation through System and Token CPIs. See `docs/FINDINGS.md`. Read `SPEC.md`
 for the contract and the trust boundary.
 
 ## Quick start
@@ -157,12 +158,14 @@ a divergence or an error:
 
 ```bash
 cargo run -- corpus \
-  --dir cases \
+  --dir cases/qedsvm \
   --baseline litesvm \
   --candidate cmd:/path/to/qedsvm-adapter \
   --out reports/cases \
   --summary reports/summary.json
 ```
+
+Use `--dir cases` for the full corpus, including the Agave-only token cases.
 
 The aggregate exit code is `0` when every case passes, `1` when at least one case
 diverges, and `2` when at least one case cannot be parsed or executed. A broken
@@ -194,7 +197,8 @@ src/main.rs              CLI
 cases/                   checked-in example cases
 programs/counter/        hand-written Rust sBPF v3 fixture
 programs/lean-counter/   Lean 4 counter compiled by lean-svm
-programs/lean-examples/  Lean 4 Noop, Vault, and HashCheck fixtures
+programs/lean-examples/  Lean 4 Noop, Vault, HashCheck, and token examples
+programs/percolator/     percolator-lean InitDex fixture
 tests/                   end-to-end tests
 ```
 
