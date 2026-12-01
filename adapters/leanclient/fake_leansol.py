@@ -12,11 +12,15 @@ def main() -> int:
 
     path = args[1] if len(args) > 1 else "program.so"
     budget = "200000"
+    data = ""
     accounts = []
     index = 2
     while index < len(args):
         if args[index] == "--budget" and index + 1 < len(args):
             budget = args[index + 1]
+            index += 2
+        elif args[index] == "--data" and index + 1 < len(args):
+            data = args[index + 1]
             index += 2
         elif args[index] in ("--account", "--program") and index + 1 < len(args):
             if args[index] == "--account":
@@ -31,6 +35,7 @@ def main() -> int:
     print("result    success")
     print(f"units     50 of {budget}")
     print("log       hello")
+    print(f"log       data {data}")
     for spec in accounts:
         key = spec.split(":", 1)[0]
         print(f"account   {key} lamports 999   data 01   (changed)")

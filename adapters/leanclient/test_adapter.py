@@ -103,7 +103,8 @@ class ProtocolTests(unittest.TestCase):
         step = response["steps"][0]
         self.assertEqual(step["outcome"], {"kind": "success"})
         self.assertEqual(step["compute_units"], 50)
-        self.assertEqual(step["logs"], ["hello"])
+        self.assertIn("hello", step["logs"])
+        self.assertIn("data 01", step["logs"])
         self.assertEqual(step["accounts"][0]["lamports"], 999)
         self.assertEqual(step["accounts"][0]["data"], "hex:01")
 

@@ -175,6 +175,8 @@ def main() -> int:
             leansol,
             "run",
             program["path"],
+            "--data",
+            parse_data(step["data"]).hex(),
             "--program-id",
             program_id,
             "--slot",
