@@ -5,26 +5,46 @@ to debug by hand and specific enough to catch a regression.
 
 ## qedsvm-compatible suite
 
-These cases use only programs that qedsvm models directly.
+These cases run on Agave and qedsvm. Token programs are declared as non-builtin
+programs with pinned ELFs, so both sides execute the same bytes. The suite lives
+under `cases/qedsvm/`.
+
+| Case | Program | Steps | What it covers |
+| --- | --- | --- | --- |
+| `lean-counter.toml` | Lean sBPF v3 | 5 | Increment, add, signer rejection, init, invalid instruction |
+| `lean-noop.toml` | Lean sBPF v3 | 1 | A program that touches no account |
+| `lean-vault.toml` | Lean sBPF v3 | 1 | Signer authorization, vault ownership, lamport transfer |
+| `lean-hashcheck.toml` | Lean sBPF v3 | 1 | SHA-256 syscall, Clock sysvar, 40-byte state |
+| `lean-amm.toml` | Lean sBPF v3 | 4 | SPL Token and Token-2022 pool, add, swap, remove |
+| `lean-bonding-curve.toml` | Lean sBPF v3 | 3 | Token-2022 mint and burn, virtual reserves |
+| `lean-dutch-auction.toml` | Lean sBPF v3 | 2 | Token-2022 NFT, PDA escrow, fixed Clock |
+| `lean-lending.toml` | Lean sBPF v3 | 6 | Collateral, LTV borrow, interest, liquidation, repay |
+| `percolator-init-dex.toml` | `percolator-lean` core | 1 | PDA vault creation through System and Token CPIs |
+| `token-transfers.toml` | SPL Token and Token-2022 | 6 | Successful, insufficient-funds, and owner-mismatch transfers on both token programs |
+
+Run the suite:
+
+```bash
+cargo run -- corpus \
+  --dir cases/qedsvm \
+  --baseline litesvm \
+  --candidate cmd:/path/to/qedsvm-adapter
+```
+
+The lending case sets `clock_slot` to 1000 and 1100 so interest accrual is
+deterministic. The adapter must apply that slot; see `docs/ADAPTERS.md`.
+
+## Reference suite
+
+These cases live at the top level of `cases/` and run on Agave. The token cases
+use the native builtin programs, which is the reference behavior for the
+qedsvm-compatible variants.
 
 | Case | Program | Steps | What it covers |
 | --- | --- | --- | --- |
 | `system-transfer.toml` | Builtin System | 1 | Lamport transfer, account creation, fee payer |
 | `system-transfer-insufficient.toml` | Builtin System | 1 | A failed transfer with the same account set |
 | `counter-increment.toml` | Rust sBPF v3 | 4 | Account data mutation, return data, invalid instruction |
-| `qedsvm/lean-counter.toml` | Lean sBPF v3 | 5 | Increment, add, signer rejection, init, invalid instruction |
-| `qedsvm/lean-noop.toml` | Lean sBPF v3 | 1 | A program that touches no account |
-| `qedsvm/lean-vault.toml` | Lean sBPF v3 | 1 | Signer authorization, vault ownership, lamport transfer |
-| `qedsvm/lean-hashcheck.toml` | Lean sBPF v3 | 1 | SHA-256 syscall, Clock sysvar, 40-byte state |
-
-## Agave-only token suite
-
-These cases use the builtin SPL Token or Token-2022 programs. qedsvm does not
-dispatch those programs as top-level programs yet, so the cases are compared
-against Agave only.
-
-| Case | Program | Steps | What it covers |
-| --- | --- | --- | --- |
 | `lean-amm.toml` | Lean sBPF v3 | 4 | SPL Token and Token-2022 pool, add, swap, remove |
 | `lean-bonding-curve.toml` | Lean sBPF v3 | 3 | Token-2022 mint and burn, virtual reserves |
 | `lean-dutch-auction.toml` | Lean sBPF v3 | 2 | Token-2022 NFT, PDA escrow, fixed Clock |
@@ -53,6 +73,8 @@ normal `run` or `corpus` commands.
 - `programs/percolator/percolator.so` is `Percolator.Program` from
   `percolator-lean` at commit `9431d62`. Build it with
   `programs/percolator/build.sh`.
+- `programs/token/` holds SPL Token 3.5.0 and Token-2022 11.0.0, copied from the
+  `litesvm` 0.18.2 test fixtures. See `programs/token/README.md`.
 - `programs/anchor-vault/` is a real Anchor token vault from
   `MidTermDev/lean-Solana-client`, MIT licensed. Build both targets with
   `programs/anchor-vault/build.sh`.
@@ -64,15 +86,26 @@ change a test.
 
 ## Generated cases
 
-`solean generate` writes `system-transfer` and `system-edge` profiles. Generated
-cases are not checked in. They are reproducible from a seed and are intended for
-volume, not for reviewing a specific behavior.
+`solean generate` writes four profiles:
+
+| Profile | Program | Instruction mix |
+| --- | --- | --- |
+| `system-transfer` | Builtin System | Valid transfers with varied amounts |
+| `system-edge` | Builtin System | Zero, one, and over-balance amounts |
+| `counter` | Rust counter | Increment, add, reset, invalid |
+| `lean-counter` | Lean counter | Increment, add, reset, invalid, rejected signer |
+
+Generated cases are not checked in. They are reproducible from a seed and are
+intended for volume, not for reviewing a specific behavior. The nightly workflow
+generates 1,000 Lean counter cases on Agave and 250 against LeanClient.
 
 ## Adding a case
 
 1. Start from the closest existing case.
 2. Use named accounts and `signer_seed` only where a signature is required.
 3. Pin the program digest.
-4. Keep the step count small.
-5. Use `clock_slot` only when the program depends on the Clock.
-6. Run `cargo run -- validate --case <path>` and then `cargo run -- run`.
+4. Declare every program a step references, including builtins. Declared program
+   IDs are excluded from the watch set.
+5. Keep the step count small.
+6. Use `clock_slot` only when the program depends on the Clock.
+7. Run `cargo run -- validate --case <path>` and then `cargo run -- run`.

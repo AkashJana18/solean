@@ -168,7 +168,8 @@ struct CorpusArgs {
     /// Output format on stdout.
     #[arg(long, value_enum, default_value_t = OutputFormat::Human)]
     format: OutputFormat,
-    /// Compute-unit difference treated as acceptable.
+    /// Compute-unit difference treated as acceptable. A nonzero value overrides
+    /// each case's own tolerance; zero uses the case's tolerance.
     #[arg(long)]
     cu_tolerance: Option<u64>,
     /// Do not compare program logs.

@@ -1,0 +1,166 @@
+schema_version = 1
+name = "lean/dutch-auction"
+description = "Examples.DutchAuction from lean-svm: Token-2022 NFT auction with a PDA-signed escrow transfer."
+payer = "payer"
+
+[[programs]]
+name = "lean-dutch-auction"
+id = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+path = "../../programs/lean-examples/dutchauction.so"
+sha256 = "d4f2334efb64ef1e874f76af18c17558680215ecc03b5c1bfe87e4c0bb389903"
+
+[[programs]]
+name = "system"
+id = "11111111111111111111111111111111"
+builtin = true
+
+
+[[programs]]
+name = "spl-token"
+id = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+builtin = false
+path = "../../programs/token/spl_token-3.5.0.so"
+sha256 = "7b44674b9704fa7640fbebfac68389f338b500b8c2bc29175c27ed66838b5a3c"
+
+[[programs]]
+name = "spl-token-2022"
+id = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+builtin = false
+path = "../../programs/token/spl_token_2022-11.0.0.so"
+sha256 = "495e9d7680dd555cb126a6a8e5464af5be9b01f02f2cd70634352722d22e3cad"
+
+
+[[accounts]]
+name = "payer"
+signer_seed = "da-payer"
+lamports = 5000000000
+
+[[accounts]]
+name = "seller"
+signer_seed = "da-seller"
+lamports = 1000000000
+
+[[accounts]]
+name = "buyer"
+signer_seed = "da-buyer"
+lamports = 5000000000
+
+[[accounts]]
+name = "auction"
+pubkey = "BoWh9AZzp56HQTaq6i9waf6RQMtET3PNCCgVfcrHKsvt"
+lamports = 10000000
+owner = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+data = "hex:000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "nft_mint"
+pubkey = "7hqBVoV6TBFRPTGa1PCADuLv7d6siEiYjTotb8Vyxpr5"
+lamports = 10000000
+owner = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+data = "hex:010000003f06bac7797f5a0dd313ab325b8e6920a5b244569b0649b8738ef91330cb680d01000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "seller_nft"
+pubkey = "HDptyZA8WKx4zXs2Rnb65G2TC3ed6kF36n33E6aR8Pqh"
+lamports = 10000000
+owner = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+data = "hex:639bd5132b5a2928326f93e51fc2df99e35144428b6615e6f4da09e207e824121c0fc042b8ad798573bd8439cee00c6651bbb255cf948b84e7e234fa815a159d0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "escrow_nft"
+pubkey = "5p2ACLVLJ69GvoXxSs6sHnMtsptsfd5AYeGo1it8JcrS"
+lamports = 10000000
+owner = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+data = "hex:639bd5132b5a2928326f93e51fc2df99e35144428b6615e6f4da09e207e824123230d2b6629a1cdbc236e4218d24b5c855ce0a7c37884fe8d1af47bdaa9822d80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "buyer_nft"
+pubkey = "6VqQ8rwzd33z6GcHnxMzWPxVuZAvfX4FAe6br7Rx8wzU"
+lamports = 10000000
+owner = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+data = "hex:639bd5132b5a2928326f93e51fc2df99e35144428b6615e6f4da09e207e8241218680b64e0476a6bca1e38dae04d24a8d1eadd904c1018f38abeed2cdb0e0c090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[steps]]
+program = "lean-dutch-auction"
+data = "hex:00ff0000ca9a3b0000000000c2eb0b000000000100000000000000f401000000000000"
+[[steps.accounts]]
+account = "seller"
+is_signer = true
+is_writable = false
+
+[[steps.accounts]]
+account = "auction"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "nft_mint"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+account = "seller_nft"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "escrow_nft"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+is_signer = false
+is_writable = false
+
+[[steps]]
+program = "lean-dutch-auction"
+data = "hex:0100ab904100000000"
+[[steps.accounts]]
+account = "buyer"
+is_signer = true
+is_writable = true
+
+[[steps.accounts]]
+account = "seller"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "auction"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "4NvZjF2zsLGS88EeEJwcHY2JiAjWo26DAazDFTWFcc9d"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+pubkey = "7hqBVoV6TBFRPTGa1PCADuLv7d6siEiYjTotb8Vyxpr5"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+pubkey = "5p2ACLVLJ69GvoXxSs6sHnMtsptsfd5AYeGo1it8JcrS"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "6VqQ8rwzd33z6GcHnxMzWPxVuZAvfX4FAe6br7Rx8wzU"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+pubkey = "11111111111111111111111111111111"
+is_signer = false
+is_writable = false
+
+[expect]
+max_compute_units = 400_000
+cu_tolerance = 1

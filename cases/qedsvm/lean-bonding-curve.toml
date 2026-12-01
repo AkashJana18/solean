@@ -1,0 +1,145 @@
+schema_version = 1
+name = "lean/bonding-curve"
+description = "Examples.BondingCurve from lean-svm: Token-2022 mint and burn against a virtual reserve curve."
+payer = "payer"
+
+[[programs]]
+name = "lean-bonding-curve"
+id = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+path = "../../programs/lean-examples/bondingcurve.so"
+sha256 = "fc58862b6ca431e6217cc70ffe70532780c640d7578b8463821d89bd770bf1e9"
+
+[[programs]]
+name = "system"
+id = "11111111111111111111111111111111"
+builtin = true
+
+
+[[programs]]
+name = "spl-token"
+id = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+builtin = false
+path = "../../programs/token/spl_token-3.5.0.so"
+sha256 = "7b44674b9704fa7640fbebfac68389f338b500b8c2bc29175c27ed66838b5a3c"
+
+[[programs]]
+name = "spl-token-2022"
+id = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+builtin = false
+path = "../../programs/token/spl_token_2022-11.0.0.so"
+sha256 = "495e9d7680dd555cb126a6a8e5464af5be9b01f02f2cd70634352722d22e3cad"
+
+
+[[accounts]]
+name = "payer"
+signer_seed = "bc-payer"
+lamports = 5000000000
+
+[[accounts]]
+name = "trader"
+signer_seed = "bc-trader"
+lamports = 5000000000
+
+[[accounts]]
+name = "curve"
+pubkey = "7d3YvG6FiednpxUSbMuUruRScaMqj6BkukF1dYJSpFsB"
+lamports = 10000000
+owner = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+data = "hex:000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "mint"
+pubkey = "B4f629dbJ3gZXbHsrS5kk5mkMjhLYLBTPHLMa2vnFTjF"
+lamports = 10000000
+owner = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+data = "hex:010000005485821881c824f0194823fa21a9453d95387cad28f58dbe381efbd92795b44700000000000000000601000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "trader_ata"
+pubkey = "6SD8CV7YWJqftrgdWUPjTkxjBLHv1nGjoaqrN3z56xAb"
+lamports = 10000000
+owner = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+data = "hex:9584ad213b1e97353d91700d7a4078756b329f06d0359ad617481ce9e654261ad5e93ee5c646dbef3f84a4fbe2b5a772ea89e76a4180342031054896ab3d74b70000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[steps]]
+program = "lean-bonding-curve"
+data = "hex:00ff0600ac23fc060000000010a5d4e80000000040b743ba0000006400000000000000"
+[[steps.accounts]]
+account = "curve"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "B4f629dbJ3gZXbHsrS5kk5mkMjhLYLBTPHLMa2vnFTjF"
+is_signer = false
+is_writable = false
+
+[[steps]]
+program = "lean-bonding-curve"
+data = "hex:0100ca9a3b0000000000ac23fc06000000"
+[[steps.accounts]]
+account = "trader"
+is_signer = true
+is_writable = true
+
+[[steps.accounts]]
+account = "curve"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "6gwKfyBTBevmBPVBRK8jE3FY6nPdPgmK9kVMWSgH6ERU"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+pubkey = "B4f629dbJ3gZXbHsrS5kk5mkMjhLYLBTPHLMa2vnFTjF"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "trader_ata"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+is_signer = false
+is_writable = false
+
+[[steps.accounts]]
+pubkey = "11111111111111111111111111111111"
+is_signer = false
+is_writable = false
+
+[[steps]]
+program = "lean-bonding-curve"
+data = "hex:0212070fb8030000000084d71700000000"
+[[steps.accounts]]
+account = "trader"
+is_signer = true
+is_writable = true
+
+[[steps.accounts]]
+account = "curve"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "mint"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "trader_ata"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+is_signer = false
+is_writable = false
+
+[expect]
+max_compute_units = 400_000
+cu_tolerance = 1

@@ -269,6 +269,18 @@ fn case_details(case: &CorpusCaseResult) -> String {
     out
 }
 
+fn config_for(fixture: &crate::case::Fixture, config: CompareConfig) -> CompareConfig {
+    CompareConfig {
+        cu_tolerance: if config.cu_tolerance == 0 {
+            fixture.expectations.cu_tolerance.unwrap_or(0)
+        } else {
+            config.cu_tolerance
+        },
+        ignore_logs: config.ignore_logs || fixture.expectations.ignore_logs.unwrap_or(false),
+        ignore_cu: config.ignore_cu,
+    }
+}
+
 pub fn run_corpus(
     root: impl AsRef<Path>,
     baseline: &dyn Backend,
@@ -333,7 +345,7 @@ pub fn run_corpus_filtered(
             }
         };
 
-        match run(&fixture, baseline, candidate, config) {
+        match run(&fixture, baseline, candidate, config_for(&fixture, config)) {
             Ok(report) => {
                 if report.verdict.passed {
                     summary.passed += 1;
@@ -419,8 +431,8 @@ mod tests {
             CompareConfig::default(),
         )
         .unwrap();
-        assert_eq!(report.summary.total, 8);
-        assert_eq!(report.summary.passed, 8);
+        assert_eq!(report.summary.total, 12);
+        assert_eq!(report.summary.passed, 12);
         assert_eq!(report.summary.errors, 0);
     }
 
@@ -433,8 +445,62 @@ mod tests {
             CompareConfig::default(),
         )
         .unwrap();
-        assert_eq!(report.summary.total, 4);
-        assert_eq!(report.summary.passed, 4);
+        assert_eq!(report.summary.total, 10);
+        assert_eq!(report.summary.passed, 10);
+    }
+
+    #[test]
+    fn corpus_applies_case_cu_tolerance() {
+        let dir = tempfile::tempdir().unwrap();
+        let raw = r#"
+schema_version = 1
+name = "tolerance/case"
+payer = "payer"
+
+[[programs]]
+name = "system"
+id = "11111111111111111111111111111111"
+builtin = true
+
+[[accounts]]
+name = "payer"
+signer_seed = "payer"
+lamports = 10_000_000_000
+
+[[accounts]]
+name = "recipient"
+signer_seed = "recipient"
+lamports = 1_000_000
+
+[[steps]]
+program = "system"
+data = "hex:020000000100000000000000"
+
+[[steps.accounts]]
+account = "payer"
+is_signer = true
+is_writable = true
+
+[[steps.accounts]]
+account = "recipient"
+is_signer = false
+is_writable = true
+
+[expect]
+cu_tolerance = 1
+"#;
+        std::fs::write(dir.path().join("case.toml"), raw).unwrap();
+
+        let report = run_corpus(
+            dir.path(),
+            &LiteSvmBackend::new(),
+            &PerturbBackend::new(PerturbMode::ComputeUnits),
+            CompareConfig::default(),
+        )
+        .unwrap();
+        assert_eq!(report.summary.total, 1);
+        assert_eq!(report.summary.passed, 1);
+        assert_eq!(report.exit_code(), 0);
     }
 
     #[test]

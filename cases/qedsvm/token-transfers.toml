@@ -1,0 +1,180 @@
+schema_version = 1
+name = "token/transfers"
+description = "SPL Token and Token-2022 transfers, each followed by a rejected transfer with insufficient funds."
+payer = "payer"
+
+[[programs]]
+name = "spl-token"
+id = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+builtin = false
+path = "../../programs/token/spl_token-3.5.0.so"
+sha256 = "7b44674b9704fa7640fbebfac68389f338b500b8c2bc29175c27ed66838b5a3c"
+
+[[programs]]
+name = "spl-token-2022"
+id = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+builtin = false
+path = "../../programs/token/spl_token_2022-11.0.0.so"
+sha256 = "495e9d7680dd555cb126a6a8e5464af5be9b01f02f2cd70634352722d22e3cad"
+
+[[accounts]]
+name = "payer"
+signer_seed = "token-payer"
+lamports = 5000000000
+
+[[accounts]]
+name = "user"
+signer_seed = "amm-user"
+lamports = 1000000000
+
+[[accounts]]
+name = "pool"
+pubkey = "333bADG6z2DPJ3pHeZ9UFpbnf7VYhkxYoPR39FUxAfim"
+lamports = 10000000
+owner = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+
+[[accounts]]
+name = "user_a"
+pubkey = "8cea1hU9X2C1ntg9gkbShue333kpWTi2Tg3Q1GSNP3aN"
+lamports = 10000000
+owner = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+data = "hex:dc63a5886a3777bae16008273522db3d3e5798578286377e214d5e23424093dcca500946c52711a9fcb9d8a45ccd9fa7d5b69409378eed94f86685973b48d02b80841e0000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "vault_a"
+pubkey = "F9Bw4CvF7Pwn1HXLcUuS3af3ubwzBZG5uXiK6dMYRM9"
+lamports = 10000000
+owner = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+data = "hex:dc63a5886a3777bae16008273522db3d3e5798578286377e214d5e23424093dc1e3d767a16de5ea675be02f1ad0b94ae03b89c89154580dfe74b8261134214060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[steps]]
+program = "spl-token"
+data = "hex:0340420f0000000000"
+
+[[steps.accounts]]
+account = "user_a"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "vault_a"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "user"
+is_signer = true
+is_writable = false
+
+[[steps]]
+program = "spl-token"
+data = "hex:0320a1070000000000"
+
+[[steps.accounts]]
+account = "user_a"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "vault_a"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "payer"
+is_signer = true
+is_writable = false
+
+[[steps]]
+program = "spl-token"
+data = "hex:0300a0724e18090000"
+
+[[steps.accounts]]
+account = "vault_a"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "user_a"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "pool"
+is_signer = false
+is_writable = false
+
+[[accounts]]
+name = "user_b"
+pubkey = "4oYeb9Jv4rzWf6jz1xJ2Ef85fG1Krw1EgBWhsUpVfjdR"
+lamports = 10000000
+owner = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+data = "hex:e04df001e4e57a9a813ce9a5cb9c04d5a510f70a45b0d655fc4385b2cc989506ca500946c52711a9fcb9d8a45ccd9fa7d5b69409378eed94f86685973b48d02b80841e0000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "vault_b"
+pubkey = "EsPsFoJF2yK9Nhb3JezHWdD9DUjw1diWsEd4gSbkWJgP"
+lamports = 10000000
+owner = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+data = "hex:e04df001e4e57a9a813ce9a5cb9c04d5a510f70a45b0d655fc4385b2cc9895061e3d767a16de5ea675be02f1ad0b94ae03b89c89154580dfe74b8261134214060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[steps]]
+program = "spl-token-2022"
+data = "hex:0340420f0000000000"
+
+[[steps.accounts]]
+account = "user_b"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "vault_b"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "user"
+is_signer = true
+is_writable = false
+
+[[steps]]
+program = "spl-token-2022"
+data = "hex:0320a1070000000000"
+
+[[steps.accounts]]
+account = "user_b"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "vault_b"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "payer"
+is_signer = true
+is_writable = false
+
+[[steps]]
+program = "spl-token-2022"
+data = "hex:0300a0724e18090000"
+
+[[steps.accounts]]
+account = "vault_b"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "user_b"
+is_signer = false
+is_writable = true
+
+[[steps.accounts]]
+account = "pool"
+is_signer = false
+is_writable = false
+
+[expect]
+max_compute_units = 200000
+cu_tolerance = 1

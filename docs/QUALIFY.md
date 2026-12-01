@@ -39,7 +39,7 @@ has two jobs:
 | Job | Input | Candidate | Cases |
 | --- | --- | --- | --- |
 | `agave` | generated Lean counter, seed 99 | Agave | 1,000 |
-| `agave` | `cases/` | Agave | 12 |
+| `agave` | `cases/` | Agave | 18 |
 | `agave` | build-diff pairs | Agave | 2 |
 | `leanclient` | generated Lean counter, seed 99 | LeanClient 0.19.0 | 250 |
 
@@ -61,8 +61,8 @@ seconds. The LeanClient job is slower because each case starts a process.
 
 ## What the gate covers
 
-- 12 pinned cases on Agave.
-- The four qedsvm-compatible cases on Agave.
+- 18 pinned cases on Agave.
+- The 10 qedsvm-compatible cases on Agave.
 - The Rust counter build diff.
 - The Anchor vault build diff.
 

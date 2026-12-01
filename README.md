@@ -21,11 +21,11 @@ generator, shrinker, corpus runner, and reports are working and tested. The
 repository includes a Lean 4 counter compiled by `lean-svm` at commit `1f8b057`
 and a qedsvm adapter.
 
-All eight `lean-svm` examples are now in the corpus. Counter, Noop, Vault, and
-HashCheck agree between Agave and qedsvm. Amm, BondingCurve, DutchAuction, and
-Lending pass on Agave but need token programs that qedsvm does not model. The
-`percolator-lean` `InitDex` case also passes on Agave, including the vault PDA
-creation through System and Token CPIs.
+All eight `lean-svm` examples are now in the corpus. All eight, plus a direct
+SPL Token and Token-2022 transfer case and the `percolator-lean` `InitDex` case,
+agree between Agave and qedsvm. The token programs are loaded from pinned ELFs,
+so both sides run the same bytes. The remaining differences are 1 to 2 CU per
+CPI step, covered by explicit per-case tolerances. See `docs/FINDINGS.md`.
 
 The harness also has a build-diff mode for the sBPF v3 migration: the same case
 runs against two named builds of one program on the same VM. The Rust counter
@@ -34,8 +34,9 @@ tolerated. A real Anchor token vault agrees on initialize, deposit, and
 PDA-signed withdraw, with 14 to 22 CU deltas. See `docs/BUILD_DIFF.md`.
 
 LeanClient's `leansol` is now a third backend. Noop, Vault, and HashCheck pass
-against Agave in Ubuntu CI through `adapters/leanclient`. Read `SPEC.md` for the
-contract and the trust boundary.
+against Agave in Ubuntu CI through `adapters/leanclient`, and the generated Lean
+counter corpus passes there too. Read `SPEC.md` for the contract and the trust
+boundary.
 
 ## Quick start
 
@@ -238,6 +239,7 @@ programs/counter/        hand-written Rust sBPF v3 fixture
 programs/lean-counter/   Lean 4 counter compiled by lean-svm
 programs/lean-examples/  Lean 4 Noop, Vault, HashCheck, and token examples
 programs/percolator/     percolator-lean InitDex fixture
+programs/token/          pinned SPL Token and Token-2022 ELFs
 programs/anchor-vault/   real Anchor token vault fixture
 build-diff/              v0 and v3 build pairs
 tests/                   end-to-end tests

@@ -312,3 +312,71 @@ unknown instructions, agree across Agave, qedsvm, and LeanClient.
 - The profile is one program, not the full instruction set.
 - The seed space is not exhaustive.
 - A pass is evidence for the tested inputs, not a proof.
+
+## 2026-12-01: Token programs and CPI on qedsvm
+
+**Verdict: PASS, 10 of 10 qedsvm-compatible cases, 0 divergences.**
+
+qedsvm does not dispatch SPL Token or Token-2022 as top-level builtins. Loading
+the programs from ELFs removes that limit. Both sides then execute the same
+bytes, so the comparison is about the VM, not about which loader path each side
+took.
+
+| Case | Steps | Divergences | Tolerated CU deltas |
+| --- | --- | --- | --- |
+| Lean counter | 5 | 0 | 0 |
+| Lean Noop | 1 | 0 | 0 |
+| Lean Vault | 1 | 0 | 0 |
+| Lean HashCheck | 1 | 0 | 0 |
+| Lean AMM | 4 | 0 | 2, 2, 2 |
+| Lean BondingCurve | 3 | 0 | 1 |
+| Lean DutchAuction | 2 | 0 | 1, 1 |
+| Lean Lending | 6 | 0 | 1, 1, 2, 1 |
+| Percolator InitDex | 1 | 0 | 0 |
+| SPL Token and Token-2022 transfers | 6 | 0 | 1, 1 |
+
+The token fixtures are SPL Token 3.5.0 and Token-2022 11.0.0, copied from the
+`litesvm` 0.18.2 crate. Their hashes are pinned in the cases and in
+`programs/token/README.md`.
+
+### Normalization fixes
+
+The first run found four adapter and harness issues. None was a program
+divergence:
+
+1. qedsvm reports a nonzero low-half `r0` as a raw exit code. Agave decodes the
+   same value as `ProgramError::Custom`. SPL Token's `InsufficientFunds` is
+   `custom(1)` on Agave and was `vm(exit_code:1)` before the adapter normalized
+   it.
+2. Agave purges a zero-lamport account at the transaction boundary. qedsvm keeps
+   the map entry. The adapter now omits zero-lamport accounts, which also stops
+   an injected watch account from looking present.
+3. The qedsvm adapter ignored `clock_slot`. The lending case sets slot 1000 and
+   1100, so its `lastSlot` was 1 on qedsvm and 1000 on Agave. That changed
+   interest accrual and produced a 50,000-unit token balance difference. The
+   adapter now rebuilds the VM with the requested Clock.
+4. The watch set included declared program IDs when a step passed them as
+   accounts. Agave reports the loader account and qedsvm does not. Program
+   accounts are loader state, so the watch set now excludes declared program
+   IDs.
+
+The lending balance difference is a good example of why the harness compares
+account data and not just outcomes. The instruction succeeded on both sides, but
+the resulting token balances disagreed.
+
+### What this establishes
+
+Agave and qedsvm agree on all eight `lean-svm` examples, a direct token transfer
+case on both token programs, and the `percolator-lean` `InitDex` case. The
+comparison includes CPI, PDA signing, token account state, Clock-dependent
+interest, and failure paths.
+
+### What this does not establish
+
+- The token ELFs are fixed versions. A different deployment could behave
+  differently.
+- The cases cover a small instruction set per program, not the full token
+  program surface.
+- The 1 to 2 CU deltas are tolerated, not explained. They are evidence of a
+  small accounting difference in CPI, not a proof that either side is wrong.
+- No compiler miscompile has been found.

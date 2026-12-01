@@ -8,10 +8,11 @@ repository. It is not a claim that the work is complete.
 `solean` is an independent differential conformance harness for Solana
 artifacts. It executes the same scenario on Agave and a second SVM, or on two
 builds of the same program, then reports every behavioral divergence with a
-minimized reproduction. The qedsvm adapter, all eight `lean-svm` examples, and a
-first `percolator-lean` case already work. This grant extends that to a nightly
-qualification run and a release pack, so a Lean compiler change can be qualified
-with evidence instead of a self-reported test run.
+minimized reproduction. The qedsvm adapter, all eight `lean-svm` examples, a
+direct token transfer case, and a first `percolator-lean` case already work
+cross-implementation. This grant extends that to a nightly qualification run and
+a release pack, so a Lean compiler change can be qualified with evidence instead
+of a self-reported test run.
 
 ## Why now
 
@@ -41,10 +42,10 @@ picked.
   unknown instruction, executed through the harness.
 - All eight `lean-svm` examples compiled at commit `1f8b057` to sBPF v3:
   Counter, Noop, Vault, HashCheck, Amm, BondingCurve, DutchAuction, and Lending.
-- A working qedsvm adapter and a four-program cross-implementation pass: Agave
-  and qedsvm agree on Counter, Noop, Vault, and HashCheck, including the
-  Counter's two failure paths, after log-framing, fee, clock, and transaction
-  normalization.
+- A working qedsvm adapter and a 10-case cross-implementation pass: Agave and
+  qedsvm agree on all eight examples, a direct SPL Token and Token-2022 transfer
+  case, and `percolator-lean` `InitDex`. Token programs are loaded from pinned
+  ELFs so both sides run the same bytes.
 - `percolator-lean` `InitDex` in the corpus, including its System and Token CPI
   vault creation.
 - A build-diff mode for sBPF v0 versus v3, proven on the Rust counter and a real
@@ -60,15 +61,13 @@ picked.
 
 ## What is missing
 
-1. Token-program support in the qedsvm adapter so the four token-heavy examples
-   and Percolator can run cross-implementation. qedsvm does not dispatch builtin
-   SPL Token or Token-2022 as top-level programs yet.
-2. A nightly corpus with a published pass rate and divergence list.
-3. The remaining Percolator operations. `InitDex` is covered; the core exposes
+1. A nightly corpus with a published pass rate and divergence list. The workflow
+   and dashboard exist; the published history and triage queue do not.
+2. The remaining Percolator operations. `InitDex` is covered; the core exposes
    24 operations.
-4. A trust report that records the Lean toolchain, compiler commit, program
+3. A trust report that records the Lean toolchain, compiler commit, program
    hashes, and the exact proof boundary.
-5. A reproducible build attestation tied to `solana-verify`.
+4. A reproducible build attestation tied to `solana-verify`.
 
 ## Milestones
 
@@ -86,9 +85,10 @@ Deliverable: pinned corpus, public report, and an independent reproduction.
 
 ### Milestone 2: continuous corpus (4 weeks)
 
-- Expand the generator to cover CPIs, PDAs, account resizing, and Token-2022.
-- Run at least 1,000 cases per night against the pinned corpus.
-- Publish a dashboard with pass rate, divergence classes, and time to triage.
+- Expand the generator to cover more CPIs, PDAs, account resizing, and Token-2022
+  paths.
+- Publish the nightly pass rate and divergence history from the existing
+  workflow and dashboard.
 - Add a CI gate that blocks a `lean-svm` release on a new divergence.
 
 Deliverable: nightly corpus, dashboard, and CI integration.
