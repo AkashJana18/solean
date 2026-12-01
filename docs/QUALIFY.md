@@ -72,6 +72,6 @@ afterwards. The LeanClient job is slower because each case starts a process.
 
 - It does not rebuild `lean-svm` or the fixtures. To qualify a new compiler
   commit, rebuild the fixtures, update their pinned hashes, and rerun the gate.
-- The qedsvm-compatible subset is run on Agave in this gate. A full qedsvm run
-  needs the adapter and the qedsvm build.
+- The qualification gate runs the qedsvm-compatible subset on Agave. The nightly
+  workflow builds the adapter and runs the same subset on qedsvm.
 - It is not an audit or a proof. A pass is evidence for the tested inputs.

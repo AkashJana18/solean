@@ -16,7 +16,7 @@ how that gap gets measured instead of assumed.
 
 ## Status
 
-Version 0.5.0. The differential harness, LiteSVM baseline, process protocol,
+Version 0.6.0. The differential harness, LiteSVM baseline, process protocol,
 generator, shrinker, corpus runner, and reports are working and tested. The
 repository includes a Lean 4 counter compiled by `lean-svm` at commit `1f8b057`
 and a qedsvm adapter.
@@ -38,6 +38,22 @@ LeanClient's `leansol` is now a third backend. Noop, Vault, and HashCheck pass
 against Agave in Ubuntu CI through `adapters/leanclient`, and the generated Lean
 counter corpus passes there too. Read `SPEC.md` for the contract and the trust
 boundary.
+
+## Conformance snapshot
+
+Latest local runs, 2026-12-01:
+
+| Suite | Candidate | Cases | Result |
+| --- | --- | --- | --- |
+| Pinned corpus | Agave 4.3.2 | 20 | 20 pass |
+| qedsvm suite | qedsvm `8988595` | 11 | 11 pass |
+| LeanClient suite | `leansol` 0.19.0 | 3 | 3 pass |
+| Generated Lean counter | Agave 4.3.2 | 1,000 | 1,000 pass |
+| Generated Lean counter | `leansol` 0.19.0 | 250 | 250 pass |
+
+A pass is evidence for the tested inputs, not a proof. The nightly workflow
+reruns the generated corpora, the pinned corpus, the qedsvm suite, and both
+build diffs.
 
 ## Quick start
 

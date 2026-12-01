@@ -2,7 +2,46 @@
 
 Archived reports that are small enough to read and specific enough to check.
 
+## qedsvm/token-corpus.json
+
+The 11-case qedsvm suite: all eight `lean-svm` examples, a direct SPL Token and
+Token-2022 transfer case, and the two `percolator-lean` cases. Token programs are
+loaded from pinned ELFs on both sides.
+
+| Field | Value |
+| --- | --- |
+| Baseline | LiteSVM 0.18.2, Agave 4.3.2 |
+| Candidate | qedsvm adapter at qedsvm `8988595` |
+| Summary | 11 total, 11 passed, 0 failed, 0 errors |
+| Tolerated deltas | 1 to 2 CU on CPI steps, per case |
+
+Reproduce:
+
+```bash
+cd adapters/qedsvm-adapter
+./install.sh
+cd ../..
+cargo run -- corpus \
+  --dir cases/qedsvm \
+  --baseline litesvm \
+  --candidate cmd:target/release/qedsvm-adapter
+```
+
+The report includes one nested run report per case, each with its own case hash,
+program hash, backend versions, and trust boundary. The HTML dashboard is the
+same data in a static page.
+
+## qedsvm/percolator-ops.json
+
+A six-step `percolator-lean` lifecycle covering `InitDex`, `UpdateCreateFee`
+(admin and rejection), `InitPortfolio`, `DepositCollateral`, and
+`WithdrawCollateral`. It includes System and Token CPIs and a PDA-signed token
+transfer.
+
+Verdict: PASS, 0 divergences, 2 tolerated 1 CU deltas.
+
 ## lean-counter-qedsvm.json
+
 
 | Field | Value |
 | --- | --- |
@@ -59,8 +98,8 @@ All eight `lean-svm` examples compared on Agave. Summary: 8 total, 8 passed,
   --candidate litesvm
 ```
 
-Four of the eight also pass qedsvm. The four token-heavy examples use builtin
-SPL Token or Token-2022, which qedsvm does not model as top-level programs.
+All eight also pass qedsvm when the token programs are loaded from pinned ELFs.
+See `qedsvm/token-corpus.json`.
 
 ## percolator-init-dex-agave.json
 

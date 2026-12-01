@@ -339,6 +339,8 @@ The token fixtures are SPL Token 3.5.0 and Token-2022 11.0.0, copied from the
 `litesvm` 0.18.2 crate. Their hashes are pinned in the cases and in
 `programs/token/README.md`.
 
+Evidence: `docs/evidence/qedsvm/token-corpus.json` and `.html`.
+
 ### Normalization fixes
 
 The first run found four adapter and harness issues. None was a program
@@ -402,6 +404,8 @@ The deposit and withdraw steps emit the same `sol_log_64_` events on both sides.
 The portfolio capital, Dex vault balance, and owner token balance agree after
 every step. The only differences are 1 CU on each token CPI, covered by a 1 CU
 tolerance.
+
+Evidence: `docs/evidence/qedsvm/percolator-ops.json`.
 
 ### What this establishes
 

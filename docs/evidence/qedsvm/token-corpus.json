@@ -1,0 +1,802 @@
+{
+  "schema_version": 1,
+  "tool": {
+    "name": "solean",
+    "version": "0.6.0"
+  },
+  "baseline": {
+    "name": "litesvm",
+    "version": "0.18.2 (Agave 4.3.2)"
+  },
+  "candidate": {
+    "name": "cmd",
+    "version": "/tmp/qedsvm-build/solean-adapter/target/release/solean-qedsvm-adapter"
+  },
+  "summary": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0,
+    "errors": 0
+  },
+  "cases": [
+    {
+      "path": "cases/qedsvm/lean-amm.toml",
+      "name": "lean/amm",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.6.0"
+        },
+        "case": {
+          "name": "lean/amm",
+          "hash": "f8243b54d7c32c8e4f94b8f3d3c124ad7384160908a5f66e4b809686c8b81340",
+          "programs": [
+            {
+              "name": "lean-amm",
+              "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+              "builtin": false,
+              "sha256": "a08501e1eaa6fab789a55cf00c978da475acb12662fb3010207bc9a157175c92"
+            },
+            {
+              "name": "system",
+              "id": "11111111111111111111111111111111",
+              "builtin": true
+            },
+            {
+              "name": "spl-token",
+              "id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "builtin": false,
+              "sha256": "7b44674b9704fa7640fbebfac68389f338b500b8c2bc29175c27ed66838b5a3c"
+            },
+            {
+              "name": "spl-token-2022",
+              "id": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+              "builtin": false,
+              "sha256": "495e9d7680dd555cb126a6a8e5464af5be9b01f02f2cd70634352722d22e3cad"
+            }
+          ],
+          "accounts": 9,
+          "steps": 4
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "cmd",
+          "version": "/tmp/qedsvm-build/solean-adapter/target/release/solean-qedsvm-adapter"
+        },
+        "config": {
+          "cu_tolerance": 2,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 4,
+          "compared": 4
+        },
+        "divergences": [],
+        "tolerated": [
+          {
+            "step": 1,
+            "baseline": 10829,
+            "candidate": 10827,
+            "delta": 2,
+            "tolerance": 2
+          },
+          {
+            "step": 2,
+            "baseline": 10829,
+            "candidate": 10827,
+            "delta": 2,
+            "tolerance": 2
+          },
+          {
+            "step": 3,
+            "baseline": 10847,
+            "candidate": 10845,
+            "delta": 2,
+            "tolerance": 2
+          }
+        ],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 3
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    },
+    {
+      "path": "cases/qedsvm/lean-bonding-curve.toml",
+      "name": "lean/bonding-curve",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.6.0"
+        },
+        "case": {
+          "name": "lean/bonding-curve",
+          "hash": "38a22000ad36160ef6dbb063cac58672184a51a39f7f5541893b35bc915b8383",
+          "programs": [
+            {
+              "name": "lean-bonding-curve",
+              "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+              "builtin": false,
+              "sha256": "fc58862b6ca431e6217cc70ffe70532780c640d7578b8463821d89bd770bf1e9"
+            },
+            {
+              "name": "system",
+              "id": "11111111111111111111111111111111",
+              "builtin": true
+            },
+            {
+              "name": "spl-token",
+              "id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "builtin": false,
+              "sha256": "7b44674b9704fa7640fbebfac68389f338b500b8c2bc29175c27ed66838b5a3c"
+            },
+            {
+              "name": "spl-token-2022",
+              "id": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+              "builtin": false,
+              "sha256": "495e9d7680dd555cb126a6a8e5464af5be9b01f02f2cd70634352722d22e3cad"
+            }
+          ],
+          "accounts": 5,
+          "steps": 3
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "cmd",
+          "version": "/tmp/qedsvm-build/solean-adapter/target/release/solean-qedsvm-adapter"
+        },
+        "config": {
+          "cu_tolerance": 1,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 3,
+          "compared": 3
+        },
+        "divergences": [],
+        "tolerated": [
+          {
+            "step": 2,
+            "baseline": 3837,
+            "candidate": 3836,
+            "delta": 1,
+            "tolerance": 1
+          }
+        ],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 1
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    },
+    {
+      "path": "cases/qedsvm/lean-counter.toml",
+      "name": "lean/counter/transitions",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.6.0"
+        },
+        "case": {
+          "name": "lean/counter/transitions",
+          "hash": "98304d0b1b071b56d7c86ca0e5307df6e929b95a04862897788ac54ead5edc2b",
+          "programs": [
+            {
+              "name": "lean-counter",
+              "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+              "builtin": false,
+              "sha256": "3471f8b58586f753fe2cb86d82640a181dece639f337759095d733f160719e7b"
+            }
+          ],
+          "accounts": 2,
+          "steps": 5
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "cmd",
+          "version": "/tmp/qedsvm-build/solean-adapter/target/release/solean-qedsvm-adapter"
+        },
+        "config": {
+          "cu_tolerance": 0,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 5,
+          "compared": 5
+        },
+        "divergences": [],
+        "tolerated": [],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 0
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    },
+    {
+      "path": "cases/qedsvm/lean-dutch-auction.toml",
+      "name": "lean/dutch-auction",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.6.0"
+        },
+        "case": {
+          "name": "lean/dutch-auction",
+          "hash": "2e7b9c41dbd4f2b33a22f840fff297b57fb3bf32bb64dc00af154da48e6a3eed",
+          "programs": [
+            {
+              "name": "lean-dutch-auction",
+              "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+              "builtin": false,
+              "sha256": "d4f2334efb64ef1e874f76af18c17558680215ecc03b5c1bfe87e4c0bb389903"
+            },
+            {
+              "name": "system",
+              "id": "11111111111111111111111111111111",
+              "builtin": true
+            },
+            {
+              "name": "spl-token",
+              "id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "builtin": false,
+              "sha256": "7b44674b9704fa7640fbebfac68389f338b500b8c2bc29175c27ed66838b5a3c"
+            },
+            {
+              "name": "spl-token-2022",
+              "id": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+              "builtin": false,
+              "sha256": "495e9d7680dd555cb126a6a8e5464af5be9b01f02f2cd70634352722d22e3cad"
+            }
+          ],
+          "accounts": 8,
+          "steps": 2
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "cmd",
+          "version": "/tmp/qedsvm-build/solean-adapter/target/release/solean-qedsvm-adapter"
+        },
+        "config": {
+          "cu_tolerance": 1,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 2,
+          "compared": 2
+        },
+        "divergences": [],
+        "tolerated": [
+          {
+            "step": 0,
+            "baseline": 3367,
+            "candidate": 3366,
+            "delta": 1,
+            "tolerance": 1
+          },
+          {
+            "step": 1,
+            "baseline": 4716,
+            "candidate": 4715,
+            "delta": 1,
+            "tolerance": 1
+          }
+        ],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 2
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    },
+    {
+      "path": "cases/qedsvm/lean-hashcheck.toml",
+      "name": "lean/hashcheck",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.6.0"
+        },
+        "case": {
+          "name": "lean/hashcheck",
+          "hash": "717482d22914c1da72855788865e37e2ccb7129b74a4aa598a20547251d7d9e3",
+          "programs": [
+            {
+              "name": "lean-hashcheck",
+              "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+              "builtin": false,
+              "sha256": "aabbcc9f9466092f071cd6140099397e01d43f2ab59ab23e2be4e9cba25d9bf3"
+            }
+          ],
+          "accounts": 2,
+          "steps": 1
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "cmd",
+          "version": "/tmp/qedsvm-build/solean-adapter/target/release/solean-qedsvm-adapter"
+        },
+        "config": {
+          "cu_tolerance": 0,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 1,
+          "compared": 1
+        },
+        "divergences": [],
+        "tolerated": [],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 0
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    },
+    {
+      "path": "cases/qedsvm/lean-lending.toml",
+      "name": "lean/lending",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.6.0"
+        },
+        "case": {
+          "name": "lean/lending",
+          "hash": "79d7c09981b45ce4eba562c9553081fa768b9e8225d9bf6f5a95b15da04a1617",
+          "programs": [
+            {
+              "name": "lean-lending",
+              "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+              "builtin": false,
+              "sha256": "527689dfea833edb5d37ee4b780f52ed941a72aad3fb2ce23ab59dd197b2337d"
+            },
+            {
+              "name": "system",
+              "id": "11111111111111111111111111111111",
+              "builtin": true
+            },
+            {
+              "name": "spl-token",
+              "id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "builtin": false,
+              "sha256": "7b44674b9704fa7640fbebfac68389f338b500b8c2bc29175c27ed66838b5a3c"
+            },
+            {
+              "name": "spl-token-2022",
+              "id": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+              "builtin": false,
+              "sha256": "495e9d7680dd555cb126a6a8e5464af5be9b01f02f2cd70634352722d22e3cad"
+            }
+          ],
+          "accounts": 13,
+          "steps": 6
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "cmd",
+          "version": "/tmp/qedsvm-build/solean-adapter/target/release/solean-qedsvm-adapter"
+        },
+        "config": {
+          "cu_tolerance": 2,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 6,
+          "compared": 6
+        },
+        "divergences": [],
+        "tolerated": [
+          {
+            "step": 1,
+            "baseline": 7880,
+            "candidate": 7879,
+            "delta": 1,
+            "tolerance": 2
+          },
+          {
+            "step": 3,
+            "baseline": 3569,
+            "candidate": 3568,
+            "delta": 1,
+            "tolerance": 2
+          },
+          {
+            "step": 4,
+            "baseline": 11152,
+            "candidate": 11150,
+            "delta": 2,
+            "tolerance": 2
+          },
+          {
+            "step": 5,
+            "baseline": 3443,
+            "candidate": 3442,
+            "delta": 1,
+            "tolerance": 2
+          }
+        ],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 4
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    },
+    {
+      "path": "cases/qedsvm/lean-noop.toml",
+      "name": "lean/noop",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.6.0"
+        },
+        "case": {
+          "name": "lean/noop",
+          "hash": "ef79c9ec130695c943861bf4f64ee0a58832341b331f416c935ed635c412d83b",
+          "programs": [
+            {
+              "name": "lean-noop",
+              "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+              "builtin": false,
+              "sha256": "f513564e52df555cfdace9173451cb44471d54972c413fc4f4845d92ea2b9230"
+            }
+          ],
+          "accounts": 1,
+          "steps": 1
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "cmd",
+          "version": "/tmp/qedsvm-build/solean-adapter/target/release/solean-qedsvm-adapter"
+        },
+        "config": {
+          "cu_tolerance": 0,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 1,
+          "compared": 1
+        },
+        "divergences": [],
+        "tolerated": [],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 0
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    },
+    {
+      "path": "cases/qedsvm/lean-vault.toml",
+      "name": "lean/vault",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.6.0"
+        },
+        "case": {
+          "name": "lean/vault",
+          "hash": "851ef58162f741ace444ab8b465fa1de48ddf7ca03b3c37f0848f4db121d88d4",
+          "programs": [
+            {
+              "name": "lean-vault",
+              "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+              "builtin": false,
+              "sha256": "5d882ab960f2a664937023f091ecb1171553157b9c5d06d79afd320ee1501bba"
+            }
+          ],
+          "accounts": 3,
+          "steps": 1
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "cmd",
+          "version": "/tmp/qedsvm-build/solean-adapter/target/release/solean-qedsvm-adapter"
+        },
+        "config": {
+          "cu_tolerance": 0,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 1,
+          "compared": 1
+        },
+        "divergences": [],
+        "tolerated": [],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 0
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    },
+    {
+      "path": "cases/qedsvm/percolator-init-dex.toml",
+      "name": "percolator/init-dex",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.6.0"
+        },
+        "case": {
+          "name": "percolator/init-dex",
+          "hash": "7219612a4a77c10e2c6e462a77d0c7fe4aa2b247080bdd1a601afb182dda565f",
+          "programs": [
+            {
+              "name": "percolator",
+              "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+              "builtin": false,
+              "sha256": "8b7c53baf8bd2ef3fa0a0a6b6a8b2367d9677fc9b50d0532815840263c55d783"
+            },
+            {
+              "name": "system",
+              "id": "11111111111111111111111111111111",
+              "builtin": true
+            },
+            {
+              "name": "spl-token",
+              "id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "builtin": false,
+              "sha256": "7b44674b9704fa7640fbebfac68389f338b500b8c2bc29175c27ed66838b5a3c"
+            },
+            {
+              "name": "spl-token-2022",
+              "id": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+              "builtin": false,
+              "sha256": "495e9d7680dd555cb126a6a8e5464af5be9b01f02f2cd70634352722d22e3cad"
+            }
+          ],
+          "accounts": 4,
+          "steps": 1
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "cmd",
+          "version": "/tmp/qedsvm-build/solean-adapter/target/release/solean-qedsvm-adapter"
+        },
+        "config": {
+          "cu_tolerance": 0,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 1,
+          "compared": 1
+        },
+        "divergences": [],
+        "tolerated": [],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 0
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    },
+    {
+      "path": "cases/qedsvm/percolator-ops.toml",
+      "name": "percolator/ops",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.6.0"
+        },
+        "case": {
+          "name": "percolator/ops",
+          "hash": "8683be8150221b289f2cd7792ade1188531b1e02abdb4864194a24d226da0d6a",
+          "programs": [
+            {
+              "name": "percolator",
+              "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+              "builtin": false,
+              "sha256": "8b7c53baf8bd2ef3fa0a0a6b6a8b2367d9677fc9b50d0532815840263c55d783"
+            },
+            {
+              "name": "spl-token",
+              "id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "builtin": false,
+              "sha256": "7b44674b9704fa7640fbebfac68389f338b500b8c2bc29175c27ed66838b5a3c"
+            },
+            {
+              "name": "system",
+              "id": "11111111111111111111111111111111",
+              "builtin": true
+            }
+          ],
+          "accounts": 7,
+          "steps": 6
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "cmd",
+          "version": "/tmp/qedsvm-build/solean-adapter/target/release/solean-qedsvm-adapter"
+        },
+        "config": {
+          "cu_tolerance": 1,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 6,
+          "compared": 6
+        },
+        "divergences": [],
+        "tolerated": [
+          {
+            "step": 4,
+            "baseline": 7925,
+            "candidate": 7924,
+            "delta": 1,
+            "tolerance": 1
+          },
+          {
+            "step": 5,
+            "baseline": 8158,
+            "candidate": 8157,
+            "delta": 1,
+            "tolerance": 1
+          }
+        ],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 2
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    },
+    {
+      "path": "cases/qedsvm/token-transfers.toml",
+      "name": "token/transfers",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.6.0"
+        },
+        "case": {
+          "name": "token/transfers",
+          "hash": "fa7619864d3c9cba1ae4153bc0f371e67e7f9ee2cab7bf57bedb38a5ba8a6f53",
+          "programs": [
+            {
+              "name": "spl-token",
+              "id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "builtin": false,
+              "sha256": "7b44674b9704fa7640fbebfac68389f338b500b8c2bc29175c27ed66838b5a3c"
+            },
+            {
+              "name": "spl-token-2022",
+              "id": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+              "builtin": false,
+              "sha256": "495e9d7680dd555cb126a6a8e5464af5be9b01f02f2cd70634352722d22e3cad"
+            }
+          ],
+          "accounts": 7,
+          "steps": 6
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "cmd",
+          "version": "/tmp/qedsvm-build/solean-adapter/target/release/solean-qedsvm-adapter"
+        },
+        "config": {
+          "cu_tolerance": 1,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 6,
+          "compared": 6
+        },
+        "divergences": [],
+        "tolerated": [
+          {
+            "step": 1,
+            "baseline": 4470,
+            "candidate": 4471,
+            "delta": 1,
+            "tolerance": 1
+          },
+          {
+            "step": 4,
+            "baseline": 1432,
+            "candidate": 1433,
+            "delta": 1,
+            "tolerance": 1
+          }
+        ],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 2
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    }
+  ],
+  "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+}

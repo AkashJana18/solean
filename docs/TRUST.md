@@ -106,9 +106,11 @@ The JSON report is the artifact to archive. The human report is a convenience.
   schema. The Unix timestamp and other Clock fields stay zero.
 - Transaction signatures and signature-level deduplication are not compared. The
   baseline advances the blockhash between steps so repeated instructions execute.
-- qedsvm does not model builtin System, SPL Token, or Token-2022 as top-level
-  programs. The token-heavy and Percolator cases are Agave-only.
-- Percolator coverage is `InitDex` only. The core exposes 24 operations.
+- qedsvm does not dispatch builtin System, SPL Token, or Token-2022 as top-level
+  programs. System CPIs use its native model; the token cases load pinned ELFs
+  instead. A top-level System call would need an ELF or a native entry point.
+- Percolator coverage is 5 of 24 operations: `InitDex`, `UpdateCreateFee`,
+  `InitPortfolio`, `DepositCollateral`, and `WithdrawCollateral`.
 - Build diff compares two builds on one VM. It does not compare two clients, and
   it does not explain why the bytecode changed. Use `sbpf-eye` for the bytecode
   diff and `solean` for the behavioral check.
