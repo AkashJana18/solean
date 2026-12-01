@@ -189,6 +189,31 @@ fn a_corpus_run_summarizes_every_case() {
 }
 
 #[test]
+fn a_corpus_run_writes_an_html_dashboard() {
+    let dir = tempfile::tempdir().unwrap();
+    let html = dir.path().join("dashboard.html");
+    solean()
+        .args([
+            "corpus",
+            "--dir",
+            "cases/qedsvm",
+            "--baseline",
+            "litesvm",
+            "--candidate",
+            "litesvm",
+            "--html",
+            html.to_str().unwrap(),
+        ])
+        .assert()
+        .success();
+
+    let page = fs::read_to_string(html).unwrap();
+    assert!(page.contains("<title>solean corpus dashboard</title>"));
+    assert!(page.contains("passed"));
+    assert!(page.contains("lean/counter/transitions"));
+}
+
+#[test]
 fn a_corpus_run_returns_one_when_a_case_diverges() {
     solean()
         .args([

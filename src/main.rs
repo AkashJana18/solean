@@ -11,7 +11,7 @@ use solean::backends::litesvm::LiteSvmBackend;
 use solean::backends::perturb::{PerturbBackend, PerturbMode};
 use solean::case::Case;
 use solean::compare::CompareConfig;
-use solean::generate::{generate, write_cases, GenConfig, GenProfile};
+use solean::generate::{generate_in, write_cases, GenConfig, GenProfile};
 use solean::runner::{run, run_detailed, run_with_fixtures, RunOutput};
 
 #[derive(Debug, Parser)]
@@ -159,6 +159,9 @@ struct CorpusArgs {
     /// Write the aggregate JSON report to this path.
     #[arg(long)]
     summary: Option<PathBuf>,
+    /// Write a static HTML dashboard to this path.
+    #[arg(long)]
+    html: Option<PathBuf>,
     /// Output format on stdout.
     #[arg(long, value_enum, default_value_t = OutputFormat::Human)]
     format: OutputFormat,
@@ -181,9 +184,12 @@ struct GenerateArgs {
     /// Number of cases to generate.
     #[arg(long, default_value_t = 10)]
     count: usize,
-    /// system-transfer or system-edge.
+    /// system-transfer, system-edge, counter, or lean-counter.
     #[arg(long, default_value = "system-transfer")]
     profile: String,
+    /// Directory holding the pinned program fixtures.
+    #[arg(long, default_value = "programs")]
+    programs_dir: PathBuf,
     /// Directory to write cases into.
     #[arg(long)]
     out: PathBuf,
@@ -476,6 +482,11 @@ fn corpus_command(args: CorpusArgs) -> Result<ExitCode> {
             .write_json(path)
             .with_context(|| format!("failed to write {}", path.display()))?;
     }
+    if let Some(path) = &args.html {
+        report
+            .write_html(path)
+            .with_context(|| format!("failed to write {}", path.display()))?;
+    }
 
     match args.format {
         OutputFormat::Human => print!("{}", report.render_human()),
@@ -502,11 +513,14 @@ fn slug(value: &str) -> String {
 fn generate_command(args: GenerateArgs) -> Result<ExitCode> {
     let profile = GenProfile::parse(&args.profile)
         .ok_or_else(|| anyhow::anyhow!("unknown profile {:?}", args.profile))?;
-    let cases = generate(GenConfig {
-        seed: args.seed,
-        count: args.count,
-        profile,
-    });
+    let cases = generate_in(
+        GenConfig {
+            seed: args.seed,
+            count: args.count,
+            profile,
+        },
+        &args.programs_dir,
+    );
     let written = write_cases(&args.out, &cases)
         .with_context(|| format!("failed to write cases to {}", args.out.display()))?;
     println!(

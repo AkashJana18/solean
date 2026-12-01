@@ -71,12 +71,27 @@ jobs:
             --candidate-name leanclient \
             --candidate-arg adapters/leanclient/solean_leansol.py \
             --report reports/leanclient/lean-hashcheck.json
+      - name: Generate Lean counter cases
+        run: |
+          cargo run --quiet -- generate \
+            --seed 21 --count 25 --profile lean-counter \
+            --out generated/leanclient
+      - name: LeanClient generated corpus
+        run: |
+          LEANSOL_BIN=$PWD/leansol-x86_64-linux cargo run --quiet -- corpus \
+            --dir generated/leanclient \
+            --baseline litesvm \
+            --candidate cmd:python3 \
+            --candidate-name leanclient \
+            --candidate-arg adapters/leanclient/solean_leansol.py \
+            --summary reports/leanclient/generated.json \
+            --html reports/leanclient/generated.html
       - name: Upload LeanClient reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: leanclient-reports
-          path: reports/leanclient/*.json
+          path: reports/leanclient/*
 
   prose:
     name: prose

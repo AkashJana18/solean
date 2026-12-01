@@ -189,7 +189,8 @@ cargo run -- corpus \
   --baseline litesvm \
   --candidate cmd:/path/to/qedsvm-adapter \
   --out reports/cases \
-  --summary reports/summary.json
+  --summary reports/summary.json \
+  --html reports/dashboard.html
 ```
 
 Use `--dir cases` for the full corpus, including the Agave-only token cases.
