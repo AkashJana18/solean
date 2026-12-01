@@ -1,0 +1,90 @@
+name: Nightly corpus
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+jobs:
+  agave:
+    name: agave
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --quiet
+      - name: Generate 1,000 Lean counter cases
+        run: |
+          cargo run --quiet -- generate \
+            --seed 99 --count 1000 --profile lean-counter \
+            --out target/nightly/agave-cases
+      - name: Run generated corpus
+        run: |
+          cargo run --quiet -- corpus \
+            --dir target/nightly/agave-cases \
+            --baseline litesvm \
+            --candidate litesvm \
+            --summary target/nightly/agave-generated.json \
+            --html target/nightly/agave-generated.html
+      - name: Run pinned corpus
+        run: |
+          cargo run --quiet -- corpus \
+            --dir cases \
+            --baseline litesvm \
+            --candidate litesvm \
+            --summary target/nightly/pinned.json \
+            --html target/nightly/pinned.html
+      - name: Run build diffs
+        run: |
+          cargo run --quiet -- build-diff \
+            --case build-diff/counter-v0-v3.toml \
+            --baseline-build v0 --candidate-build v3 \
+            --report target/nightly/counter-build-diff.json
+          cargo run --quiet -- build-diff \
+            --case build-diff/anchor-vault-v0-v3.toml \
+            --baseline-build v0 --candidate-build v3 \
+            --report target/nightly/anchor-vault-build-diff.json
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-agave
+          path: target/nightly/
+
+  leanclient:
+    name: leanclient
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Download LeanClient
+        run: |
+          curl -fsSL -o leansol-x86_64-linux \
+            https://github.com/MidTermDev/lean-Solana-client/releases/download/v0.19.0/leansol-x86_64-linux
+          chmod +x leansol-x86_64-linux
+      - name: Build
+        run: cargo build --quiet
+      - name: Generate 250 Lean counter cases
+        run: |
+          cargo run --quiet -- generate \
+            --seed 99 --count 250 --profile lean-counter \
+            --out target/nightly/leanclient-cases
+      - name: Run generated corpus against LeanClient
+        run: |
+          LEANSOL_BIN=$PWD/leansol-x86_64-linux cargo run --quiet -- corpus \
+            --dir target/nightly/leanclient-cases \
+            --baseline litesvm \
+            --candidate cmd:python3 \
+            --candidate-name leanclient \
+            --candidate-arg adapters/leanclient/solean_leansol.py \
+            --summary target/nightly/leanclient.json \
+            --html target/nightly/leanclient.html
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-leanclient
+          path: target/nightly/

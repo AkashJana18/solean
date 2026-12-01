@@ -199,6 +199,17 @@ The aggregate exit code is `0` when every case passes, `1` when at least one cas
 diverges, and `2` when at least one case cannot be parsed or executed. A broken
 case is never silently reported as a behavioral difference.
 
+For a one-command gate over the pinned corpus and both build-diff cases:
+
+```bash
+./scripts/qualify.sh
+```
+
+Reports land in `target/qualify/`. `.github/workflows/qualify.yml` exposes the
+same gate through `workflow_dispatch` and `workflow_call`. The nightly workflow
+generates 1,000 Lean counter cases on Agave and 250 against LeanClient, then runs
+the pinned corpus and both build diffs. See `docs/QUALIFY.md`.
+
 ## What a pass means
 
 A passing run establishes agreement on the tested inputs, the watched accounts,
@@ -239,6 +250,7 @@ tests/                   end-to-end tests
 - `docs/TRUST.md`: what a pass means and what stays trusted
 - `docs/CASES.md`: the checked-in corpus and how to add a case
 - `docs/BUILD_DIFF.md`: the v0 to v3 build-diff workflow
+- `docs/QUALIFY.md`: the release qualification gate and the nightly corpus
 - `docs/FINDINGS.md`: conformance results and the first Agave versus qedsvm run
 - `docs/ADAPTERS.md`: how to wrap a VM in the batch protocol
 - `docs/GRANT.md`: scoped grant proposal and milestones

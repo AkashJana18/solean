@@ -275,3 +275,40 @@ including a lamport vault and a Clock and SHA-256 read.
 - LeanClient is Linux x86-64 only. The adapter is tested in Ubuntu CI, not on
   macOS.
 - A pass is evidence for the tested inputs, not a proof.
+
+## 2026-12-01: Generated Lean counter corpus
+
+**Verdict: PASS, 1,125 generated cases across three backends.**
+
+The generator now has `counter` and `lean-counter` profiles. Each case pins the
+program hash and draws its payer, counter account, initial value, step count, and
+instruction mix from a seed.
+
+| Backend | Seed | Cases | Passed | Divergences | Errors |
+| --- | --- | --- | --- | --- | --- |
+| Agave | 99 | 1,000 | 1,000 | 0 | 0 |
+| qedsvm `8988595` | 11 | 100 | 100 | 0 | 0 |
+| LeanClient 0.19.0 | 21 | 25 | 25 | 0 | 0 |
+
+The Agave run took about 50 seconds locally. LeanClient ran in Ubuntu CI because
+its binary is Linux x86-64 only.
+
+Reproduce the Agave run:
+
+```bash
+cargo run -- generate --seed 99 --count 1000 --profile lean-counter \
+  --out /tmp/solean-generated
+cargo run -- corpus --dir /tmp/solean-generated \
+  --baseline litesvm --candidate litesvm
+```
+
+### What this establishes
+
+The generated instruction mixes, including rejected resets without a signer and
+unknown instructions, agree across Agave, qedsvm, and LeanClient.
+
+### What this does not establish
+
+- The profile is one program, not the full instruction set.
+- The seed space is not exhaustive.
+- A pass is evidence for the tested inputs, not a proof.
