@@ -7,3 +7,5 @@
 *.log
 /reports/*.json
 !/reports/.gitkeep
+__pycache__/
+*.pyc

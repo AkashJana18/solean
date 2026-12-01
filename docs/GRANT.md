@@ -51,6 +51,8 @@ picked.
   Anchor token vault. The counter has identical behavior with a 6 CU delta per
   step; the Anchor vault has identical state and event data with 14 to 22 CU
   deltas.
+- LeanClient's `leansol` as a third backend. Noop, Vault, and HashCheck agree
+  with Agave in Ubuntu CI.
 - Milestone 1 is complete: all eight examples and Percolator `InitDex` are pinned,
   with Agave reports and a qedsvm-compatible subset.
 - A test suite covering the parser, comparator, reports, generator, shrinker,

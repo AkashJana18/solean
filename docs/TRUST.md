@@ -114,6 +114,9 @@ The JSON report is the artifact to archive. The human report is a convenience.
   diff and `solean` for the behavioral check.
 - CU deltas across builds are expected. A tolerance must be declared in the case
   or on the command line; a tolerance that is too wide can hide a regression.
+- The LeanClient adapter parses `leansol run` text. It does not recover return
+  data, owner changes, or executable changes, so the current LeanClient evidence
+  is limited to cases that avoid them. LeanClient runs only on Linux x86-64.
 - The watch set excludes accounts not named by the case. A program that mutates an
   undeclared account will not be caught.
 - The process protocol trusts the adapter to report its own compute units and

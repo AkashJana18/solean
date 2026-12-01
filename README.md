@@ -16,7 +16,7 @@ how that gap gets measured instead of assumed.
 
 ## Status
 
-Version 0.4.1. The differential harness, LiteSVM baseline, process protocol,
+Version 0.5.0. The differential harness, LiteSVM baseline, process protocol,
 generator, shrinker, corpus runner, and reports are working and tested. The
 repository includes a Lean 4 counter compiled by `lean-svm` at commit `1f8b057`
 and a qedsvm adapter.
@@ -31,8 +31,11 @@ The harness also has a build-diff mode for the sBPF v3 migration: the same case
 runs against two named builds of one program on the same VM. The Rust counter
 built for v0 and v3 agrees on all four steps, with a 6 CU delta recorded as
 tolerated. A real Anchor token vault agrees on initialize, deposit, and
-PDA-signed withdraw, with 14 to 22 CU deltas. See `docs/BUILD_DIFF.md`. Read
-`SPEC.md` for the contract and the trust boundary.
+PDA-signed withdraw, with 14 to 22 CU deltas. See `docs/BUILD_DIFF.md`.
+
+LeanClient's `leansol` is now a third backend. Noop, Vault, and HashCheck pass
+against Agave in Ubuntu CI through `adapters/leanclient`. Read `SPEC.md` for the
+contract and the trust boundary.
 
 ## Quick start
 
@@ -142,6 +145,7 @@ See `SPEC.md` section 7 for the full rules.
 | `litesvm` | Agave through LiteSVM, the behavioral baseline |
 | `perturb:<mode>` | Test-only mutation of a LiteSVM run |
 | `cmd:<path>` | Out-of-process adapter using the batch protocol |
+| `cmd:<path> --candidate-name leanclient` | LeanClient `leansol run`, Linux x86-64 |
 
 The process protocol is one JSON request on stdin and one JSON response on
 stdout. It is defined in `SPEC.md` section 8. A wrapper around `qedsvm` or a
@@ -230,6 +234,7 @@ tests/                   end-to-end tests
 ## Documentation
 
 - `SPEC.md`: schema, protocol, comparison semantics, milestones
+- `adapters/leanclient/README.md`: the LeanClient third-backend adapter
 - `docs/TRUST.md`: what a pass means and what stays trusted
 - `docs/CASES.md`: the checked-in corpus and how to add a case
 - `docs/BUILD_DIFF.md`: the v0 to v3 build-diff workflow

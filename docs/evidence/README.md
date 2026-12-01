@@ -103,3 +103,13 @@ divergences, 3 tolerated CU deltas of 22, 14, and 14.
 
 The program source is from `MidTermDev/lean-Solana-client`, MIT licensed. See
 `programs/anchor-vault/README.md`.
+
+## leanclient/
+
+Three Lean programs compared against LeanClient's `leansol run` on Ubuntu CI:
+
+- Noop
+- Vault
+- HashCheck
+
+Summary: 3 of 3 pass, 0 divergences. See `docs/evidence/leanclient/README.md`.

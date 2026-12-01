@@ -4,6 +4,31 @@ All notable changes to this project are documented here. The format follows
 Keep a Changelog, and the project follows semantic versioning once it reaches
 1.0.
 
+## 0.5.0 - 2026-12-01
+
+### Added
+
+- LeanClient's `leansol` as a third backend through
+  `adapters/leanclient/solean_leansol.py`.
+- A Linux CI job that runs Noop, Vault, and HashCheck against Agave and
+  LeanClient, and uploads the reports.
+- `--candidate-name` for process backends, so reports say `leanclient` instead
+  of `cmd`.
+- Evidence under `docs/evidence/leanclient/`.
+
+### Result
+
+Noop, Vault, and HashCheck pass against LeanClient v0.19.0 on Ubuntu x86-64:
+3 of 3, 0 divergences, 0 tolerated deltas.
+
+### Known limitations
+
+- LeanClient is Linux x86-64 only, so the adapter is tested in CI rather than on
+  macOS.
+- `leansol run` prints text, not JSON. The adapter parses its output.
+- It does not print return data, owner changes, or executable changes. The
+  current cases avoid them.
+
 ## 0.4.1 - 2026-12-01
 
 ### Added

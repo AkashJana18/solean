@@ -243,3 +243,35 @@ Program source: `MidTermDev/lean-Solana-client`, MIT licensed, unchanged.
 - Both builds run on the same Agave-backed VM.
 - The case covers three transitions, not the full program.
 - A pass is evidence for the tested inputs, not a proof.
+
+## 2026-12-01: LeanClient as a third backend
+
+**Verdict: PASS, 3 of 3 cases, 0 divergences.**
+
+LeanClient's `leansol` v0.19.0 ran the Noop, Vault, and HashCheck cases on
+Ubuntu x86-64 through `adapters/leanclient/solean_leansol.py`.
+
+| Case | Agave | LeanClient |
+| --- | --- | --- |
+| Noop | pass | pass |
+| Vault | pass | pass |
+| HashCheck | pass | pass |
+
+Evidence: `docs/evidence/leanclient/`.
+
+This is the first three-way setup: Agave plus qedsvm plus LeanClient. It also
+means a divergence can be triangulated instead of blamed on one second VM.
+
+### What this establishes
+
+LeanClient's independent Lean VM agrees with Agave on these three Lean programs,
+including a lamport vault and a Clock and SHA-256 read.
+
+### What this does not establish
+
+- The adapter parses human-readable `leansol run` output. It does not read JSON.
+- `leansol run` does not print return data, owner changes, or executable changes,
+  so these cases avoid them.
+- LeanClient is Linux x86-64 only. The adapter is tested in Ubuntu CI, not on
+  macOS.
+- A pass is evidence for the tested inputs, not a proof.
