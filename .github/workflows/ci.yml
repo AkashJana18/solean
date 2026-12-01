@@ -45,25 +45,35 @@ jobs:
         run: cargo build
       - name: LeanClient Noop
         run: |
+          mkdir -p reports/leanclient
           LEANSOL_BIN=$PWD/leansol-x86_64-linux cargo run --quiet -- run \
             --case cases/qedsvm/lean-noop.toml \
             --baseline litesvm \
             --candidate cmd:python3 \
-            --candidate-arg adapters/leanclient/solean_leansol.py
+            --candidate-arg adapters/leanclient/solean_leansol.py \
+            --report reports/leanclient/lean-noop.json
       - name: LeanClient Vault
         run: |
           LEANSOL_BIN=$PWD/leansol-x86_64-linux cargo run --quiet -- run \
             --case cases/qedsvm/lean-vault.toml \
             --baseline litesvm \
             --candidate cmd:python3 \
-            --candidate-arg adapters/leanclient/solean_leansol.py
+            --candidate-arg adapters/leanclient/solean_leansol.py \
+            --report reports/leanclient/lean-vault.json
       - name: LeanClient HashCheck
         run: |
           LEANSOL_BIN=$PWD/leansol-x86_64-linux cargo run --quiet -- run \
             --case cases/qedsvm/lean-hashcheck.toml \
             --baseline litesvm \
             --candidate cmd:python3 \
-            --candidate-arg adapters/leanclient/solean_leansol.py
+            --candidate-arg adapters/leanclient/solean_leansol.py \
+            --report reports/leanclient/lean-hashcheck.json
+      - name: Upload LeanClient reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: leanclient-reports
+          path: reports/leanclient/*.json
 
   prose:
     name: prose
