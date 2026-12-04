@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "tool": {
+    "name": "solean",
+    "version": "0.11.0"
+  },
+  "case": {
+    "name": "percolator/trade",
+    "hash": "fcecfce5a2def6ac25ee486736802043657b10008bdf080ba7bc3e88e7c662b5",
+    "programs": [
+      {
+        "name": "percolator",
+        "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+        "builtin": false,
+        "sha256": "8b7c53baf8bd2ef3fa0a0a6b6a8b2367d9677fc9b50d0532815840263c55d783"
+      },
+      {
+        "name": "spl-token",
+        "id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "builtin": false,
+        "sha256": "7b44674b9704fa7640fbebfac68389f338b500b8c2bc29175c27ed66838b5a3c"
+      },
+      {
+        "name": "system",
+        "id": "11111111111111111111111111111111",
+        "builtin": true
+      }
+    ],
+    "accounts": 11,
+    "steps": 10
+  },
+  "baseline": {
+    "name": "litesvm",
+    "version": "0.18.2 (Agave 4.3.2)"
+  },
+  "candidate": {
+    "name": "cmd",
+    "version": "/tmp/qedsvm-build/solean-adapter/target/release/solean-qedsvm-adapter"
+  },
+  "config": {
+    "cu_tolerance": 1,
+    "ignore_logs": false,
+    "ignore_cu": false
+  },
+  "steps": {
+    "executed": 10,
+    "compared": 10
+  },
+  "divergences": [],
+  "tolerated": [
+    {
+      "step": 4,
+      "baseline": 7925,
+      "candidate": 7924,
+      "delta": 1,
+      "tolerance": 1
+    },
+    {
+      "step": 5,
+      "baseline": 7925,
+      "candidate": 7924,
+      "delta": 1,
+      "tolerance": 1
+    }
+  ],
+  "verdict": {
+    "passed": true,
+    "divergence_count": 0,
+    "tolerated_count": 2
+  },
+  "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+}

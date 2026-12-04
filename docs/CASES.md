@@ -24,6 +24,7 @@ under `cases/qedsvm/`.
 | `percolator-market.toml` | `percolator-lean` core | 8 | InitDex, market creation, oracle updates, and market-admin rotation and burn |
 | `percolator-insurance.toml` | `percolator-lean` core | 4 | InitDex, market creation, insurance deposit, and insurance withdrawal |
 | `percolator-lifecycle.toml` | `percolator-lean` core | 6 | InitDex, market creation, wind-down, resolution, tombstone, and rent reclaim |
+| `percolator-trade.toml` | `percolator-lean` core | 10 | InitDex, market creation, funded portfolios, open 1,000,000, close 500,000, and leg refresh |
 | `token-transfers.toml` | SPL Token and Token-2022 | 6 | Successful, insufficient-funds, and owner-mismatch transfers on both token programs |
 
 Run the suite:
@@ -58,6 +59,7 @@ qedsvm-compatible variants.
 | `percolator-market.toml` | `percolator-lean` core | 8 | InitDex, market creation, oracle updates, and market-admin rotation and burn |
 | `percolator-insurance.toml` | `percolator-lean` core | 4 | InitDex, market creation, insurance deposit, and insurance withdrawal |
 | `percolator-lifecycle.toml` | `percolator-lean` core | 6 | InitDex, market creation, wind-down, resolution, tombstone, and rent reclaim |
+| `percolator-trade.toml` | `percolator-lean` core | 10 | InitDex, market creation, funded portfolios, open 1,000,000, close 500,000, and leg refresh |
 
 ## Build-diff cases
 

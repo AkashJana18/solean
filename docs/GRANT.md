@@ -42,15 +42,16 @@ picked.
   unknown instruction, executed through the harness.
 - All eight `lean-svm` examples compiled at commit `1f8b057` to sBPF v3:
   Counter, Noop, Vault, HashCheck, Amm, BondingCurve, DutchAuction, and Lending.
-- A working qedsvm adapter and a 14-case cross-implementation pass: Agave and
+- A working qedsvm adapter and a 15-case cross-implementation pass: Agave and
   qedsvm agree on all eight examples, a direct SPL Token and Token-2022 transfer
   case, and the `percolator-lean` lifecycle. Token programs are loaded from
   pinned ELFs so both sides run the same bytes.
-- `percolator-lean` `InitDex` plus a fourteen-operation lifecycle in the corpus:
+- `percolator-lean` `InitDex` plus a sixteen-operation lifecycle in the corpus:
   fee update, portfolio creation, collateral deposit and withdraw, market
   creation, an oracle update, market-admin rotation and burn, insurance deposit
-  and withdraw, and market wind-down, resolution, tombstone, and rent reclaim,
-  including System and Token CPIs.
+  and withdraw, market wind-down, resolution, tombstone, and rent reclaim, a
+  bilateral trade open and close, and leg refresh, including System and Token
+  CPIs.
 - A build-diff mode for sBPF v0 versus v3, proven on the Rust counter and a real
   Anchor token vault. The counter has identical behavior with a 6 CU delta per
   step; the Anchor vault has identical state and event data with 14 to 22 CU
@@ -58,7 +59,7 @@ picked.
 - LeanClient's `leansol` as a third backend. Noop, Vault, and HashCheck agree
   with Agave in Ubuntu CI.
 - Milestone 1 is complete: all eight examples and the Percolator cases are
-  pinned, with Agave reports and a 14-case qedsvm-compatible subset.
+  pinned, with Agave reports and a 15-case qedsvm-compatible subset.
 - A test suite covering the parser, comparator, reports, generator, shrinker,
   corpus runner, LiteSVM backend, protocol adapter, and CLI.
 
@@ -66,7 +67,7 @@ picked.
 
 1. A public pass-rate trend and divergence triage queue. The nightly workflow,
    dashboard, and run history exist; a trend page and triage queue do not.
-2. The remaining Percolator operations. 14 of 24 are covered.
+2. The remaining Percolator operations. 16 of 24 are covered.
 3. A trust report that records the Lean toolchain, compiler commit, program
    hashes, and the exact proof boundary.
 4. A reproducible build attestation tied to `solana-verify`.

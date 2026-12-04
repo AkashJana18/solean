@@ -82,8 +82,22 @@ step.
 | 4 | `TombstoneMarket` | The resolved market reaches its terminal state |
 | 5 | `CloseAccount` | Rent is returned and the market is closed |
 
-The core program exposes 24 operations. The corpus covers 14 of them. Trade,
-liquidation, and the remaining lifecycle paths are the next expansion.
+`cases/percolator-trade.toml` runs the first bilateral trade:
+
+| Step | Operation | What it covers |
+| --- | --- | --- |
+| 0 | `InitDex` | Vault creation and Dex header |
+| 1 | `CreateMarket` | Fresh 416-byte market |
+| 2-3 | `InitPortfolio` | Two funded portfolio owners |
+| 4-5 | `DepositCollateral` | 2,000,000 each into the Dex vault |
+| 6 | `Trade` mode 0 | Open 1,000,000 long and short |
+| 7 | `Trade` mode 1 | Close 500,000 on both sides |
+| 8-9 | `RefreshLeg` | Settle and refresh both legs |
+
+The open and close exercise the margin engine, OI and raw-basis accounting, leg
+allocation, trade fees, and the premium EWMA. The core program exposes 24
+operations. The corpus covers 16 of them. Liquidation, insurance fronting, and
+the remaining paths are the next expansion.
 
 The top-level cases use the builtin System and SPL Token programs. The
 `cases/qedsvm/` variants load pinned ELFs and run on qedsvm.
