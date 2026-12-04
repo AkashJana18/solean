@@ -356,6 +356,36 @@ account = "portfolio_S"
 is_signer = false
 is_writable = true
 
+[[steps]]
+program = "percolator"
+data = "hex:16"
+clock_slot = 1003
+[[steps.accounts]]
+account = "portfolio_L"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "payer"
+is_signer = true
+is_writable = false
+[[steps.accounts]]
+account = "creator"
+is_signer = false
+is_writable = false
+
+[[steps]]
+program = "percolator"
+data = "hex:16"
+clock_slot = 1004
+[[steps.accounts]]
+account = "portfolio_L"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "payer"
+is_signer = true
+is_writable = false
+
 [expect]
 max_compute_units = 400_000
 cu_tolerance = 1

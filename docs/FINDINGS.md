@@ -536,7 +536,7 @@ preconditions, the closed-account magic, and the rent reclaim.
 
 ## 2026-12-04: Percolator bilateral trade and leg refresh
 
-**Verdict: PASS on Agave and qedsvm, 16 of 24 operations.**
+**Verdict: PASS on Agave and qedsvm, 17 of 24 operations.**
 
 `cases/qedsvm/percolator-trade.toml` runs the first bilateral trade. The
 top-level `cases/percolator-trade.toml` runs the same steps against the native
@@ -552,11 +552,14 @@ token builtin.
 | 7 | `Trade` close 500,000 | 2,943 | 2,943 | success |
 | 8 | `RefreshLeg` long | 1,064 | 1,064 | success |
 | 9 | `RefreshLeg` short | 1,066 | 1,066 | success |
+| 10 | `SetPortfolioMatcher` to a key | 281 | 281 | success |
+| 11 | `SetPortfolioMatcher` clear | 226 | 226 | success |
 
 After the trade, the market carries 500,000 open interest on each side. The
 portfolio capitals, per-leg raw basis, cached margins, market OI and raw basis,
-ADL indexes, and the premium EWMA agree after every step. The only differences
-are 1 CU on each collateral deposit token CPI, covered by a 1 CU tolerance.
+ADL indexes, the premium EWMA, and the optional matcher context agree after
+every step. The only differences are 1 CU on each collateral deposit token CPI,
+covered by a 1 CU tolerance.
 
 ### What this establishes
 

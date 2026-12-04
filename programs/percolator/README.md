@@ -93,10 +93,11 @@ step.
 | 6 | `Trade` mode 0 | Open 1,000,000 long and short |
 | 7 | `Trade` mode 1 | Close 500,000 on both sides |
 | 8-9 | `RefreshLeg` | Settle and refresh both legs |
+| 10-11 | `SetPortfolioMatcher` | Set and clear the optional matcher context |
 
 The open and close exercise the margin engine, OI and raw-basis accounting, leg
 allocation, trade fees, and the premium EWMA. The core program exposes 24
-operations. The corpus covers 16 of them. Liquidation, insurance fronting, and
+operations. The corpus covers 17 of them. Liquidation, insurance fronting, and
 the remaining paths are the next expansion.
 
 The top-level cases use the builtin System and SPL Token programs. The

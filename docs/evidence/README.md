@@ -34,8 +34,9 @@ same data in a static page.
 ## qedsvm/percolator-trade.json
 
 Two funded portfolios trade 1,000,000 long and short at the mark price, close
-500,000 bilaterally, and refresh both legs. It covers the margin engine, OI and
-raw-basis accounting, leg allocation, fees, and the premium EWMA.
+500,000 bilaterally, refresh both legs, and set and clear the matcher context.
+It covers the margin engine, OI and raw-basis accounting, leg allocation, fees,
+and the premium EWMA.
 
 Verdict: PASS, 0 divergences, 2 tolerated 1 CU deltas.
 
