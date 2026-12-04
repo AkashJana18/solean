@@ -4,15 +4,15 @@ Archived reports that are small enough to read and specific enough to check.
 
 ## qedsvm/token-corpus.json
 
-The 13-case qedsvm suite: all eight `lean-svm` examples, a direct SPL Token and
-Token-2022 transfer case, and the four `percolator-lean` cases. Token programs are
+The 14-case qedsvm suite: all eight `lean-svm` examples, a direct SPL Token and
+Token-2022 transfer case, and the five `percolator-lean` cases. Token programs are
 loaded from pinned ELFs on both sides.
 
 | Field | Value |
 | --- | --- |
 | Baseline | LiteSVM 0.18.2, Agave 4.3.2 |
 | Candidate | qedsvm adapter at qedsvm `8988595` |
-| Summary | 13 total, 13 passed, 0 failed, 0 errors |
+| Summary | 14 total, 14 passed, 0 failed, 0 errors |
 | Tolerated deltas | 1 to 2 CU on CPI steps, per case |
 
 Reproduce:
@@ -30,6 +30,13 @@ cargo run -- corpus \
 The report includes one nested run report per case, each with its own case hash,
 program hash, backend versions, and trust boundary. The HTML dashboard is the
 same data in a static page.
+
+## qedsvm/percolator-lifecycle.json
+
+An empty market moves from active to wind-down, resolved, tombstoned, and
+closed. `CloseAccount` returns the rent and leaves the permanent closed magic.
+
+Verdict: PASS, 0 divergences, 0 tolerated deltas.
 
 ## qedsvm/percolator-insurance.json
 

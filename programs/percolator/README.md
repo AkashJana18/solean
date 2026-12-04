@@ -71,8 +71,19 @@ step.
 | 2 | `DepositInsurance` | LP transfer into the Dex vault and share mint |
 | 3 | `WithdrawInsurance` | PDA-signed payout and share burn |
 
-The core program exposes 24 operations. The corpus covers 10 of them. Trade,
-liquidation, and the wind-down path are the next expansion.
+`cases/percolator-lifecycle.toml` closes an empty market:
+
+| Step | Operation | What it covers |
+| --- | --- | --- |
+| 0 | `InitDex` | Vault creation and Dex header |
+| 1 | `CreateMarket` | Fresh 416-byte market |
+| 2 | `StartWindDown` | The market admin pauses new risk |
+| 3 | `ResolveMarket` | Resolution with zero open interest |
+| 4 | `TombstoneMarket` | The resolved market reaches its terminal state |
+| 5 | `CloseAccount` | Rent is returned and the market is closed |
+
+The core program exposes 24 operations. The corpus covers 14 of them. Trade,
+liquidation, and the remaining lifecycle paths are the next expansion.
 
 The top-level cases use the builtin System and SPL Token programs. The
 `cases/qedsvm/` variants load pinned ELFs and run on qedsvm.

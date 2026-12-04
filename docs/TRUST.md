@@ -109,10 +109,11 @@ The JSON report is the artifact to archive. The human report is a convenience.
 - qedsvm does not dispatch builtin System, SPL Token, or Token-2022 as top-level
   programs. System CPIs use its native model; the token cases load pinned ELFs
   instead. A top-level System call would need an ELF or a native entry point.
-- Percolator coverage is 10 of 24 operations: `InitDex`, `UpdateCreateFee`,
-  `InitPortfolio`, `DepositCollateral`, `WithdrawCollateral`, `CreateMarket`,
-  `UpdateOracle`, `UpdateMarketAuth`, `DepositInsurance`, and
-  `WithdrawInsurance`.
+- Percolator coverage is 14 of 24 operations: `InitDex`, `UpdateCreateFee`,
+  `CreateMarket`, `UpdateMarketAuth`, `InitPortfolio`, `DepositCollateral`,
+  `WithdrawCollateral`, `DepositInsurance`, `WithdrawInsurance`,
+  `StartWindDown`, `ResolveMarket`, `TombstoneMarket`, `CloseAccount`, and
+  `UpdateOracle`.
 - Build diff compares two builds on one VM. It does not compare two clients, and
   it does not explain why the bytecode changed. Use `sbpf-eye` for the bytecode
   diff and `solean` for the behavioral check.

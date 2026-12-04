@@ -16,14 +16,14 @@ how that gap gets measured instead of assumed.
 
 ## Status
 
-Version 0.9.0. The differential harness, LiteSVM baseline, process protocol,
+Version 0.10.0. The differential harness, LiteSVM baseline, process protocol,
 generator, shrinker, corpus runner, and reports are working and tested. The
 repository includes a Lean 4 counter compiled by `lean-svm` at commit `1f8b057`
 and a qedsvm adapter.
 
 All eight `lean-svm` examples are now in the corpus. All eight, plus a direct
-SPL Token and Token-2022 transfer case and a ten-operation `percolator-lean`
-lifecycle across three cases, agree between Agave and qedsvm. The token programs are loaded from
+SPL Token and Token-2022 transfer case and a fourteen-operation `percolator-lean`
+lifecycle across four cases, agree between Agave and qedsvm. The token programs are loaded from
 pinned ELFs, so both sides run the same bytes. The remaining differences are 1
 to 2 CU per CPI step, covered by explicit per-case tolerances. See
 `docs/FINDINGS.md`.
@@ -45,8 +45,8 @@ Latest local runs, 2026-12-01:
 
 | Suite | Candidate | Cases | Result |
 | --- | --- | --- | --- |
-| Pinned corpus | Agave 4.3.2 | 24 | 24 pass |
-| qedsvm suite | qedsvm `8988595` | 13 | 13 pass |
+| Pinned corpus | Agave 4.3.2 | 26 | 26 pass |
+| qedsvm suite | qedsvm `8988595` | 14 | 14 pass |
 | LeanClient suite | `leansol` 0.19.0 | 3 | 3 pass |
 | Generated Lean counter | Agave 4.3.2 | 1,000 | 1,000 pass |
 | Generated Lean counter | `leansol` 0.19.0 | 250 | 250 pass |

@@ -496,3 +496,40 @@ accounting, the empty-market withdrawal path, and the PDA-signed payout.
 - The market is empty, so the `OI > 0` cooldown and fronting checks are not
   covered.
 - A pass is evidence for the tested inputs, not a proof.
+
+## 2026-12-04: Percolator market wind-down and rent reclaim
+
+**Verdict: PASS on Agave and qedsvm, 14 of 24 operations.**
+
+`cases/qedsvm/percolator-lifecycle.toml` closes an empty market end to end. The
+top-level `cases/percolator-lifecycle.toml` runs the same steps against the
+native token builtin.
+
+| Step | Operation | Agave CU | qedsvm CU | Result |
+| --- | --- | --- | --- | --- |
+| 0 | `InitDex` | 9,582 | 9,582 | success |
+| 1 | `CreateMarket` | 1,216 | 1,216 | success |
+| 2 | `StartWindDown` | 363 | 363 | success |
+| 3 | `ResolveMarket` | 382 | 382 | success |
+| 4 | `TombstoneMarket` | 156 | 156 | success |
+| 5 | `CloseAccount` | 658 | 658 | success |
+
+The market status moves from active to wind-down to resolved to tombstoned, then
+the account is closed. `CloseAccount` zeroes the 416-byte market, writes the
+permanent closed magic, and returns the rent to the destination. Both sides agree
+on the status transitions, the resolved price fields, the closed account, and the
+rent transfer. Every compute-unit count is identical.
+
+### What this establishes
+
+The qedsvm adapter agrees on the terminal market lifecycle, including the
+admin-gated wind-down, the zero-open-interest resolution check, the tombstone
+preconditions, the closed-account magic, and the rent reclaim.
+
+### What this does not establish
+
+- The market has no positions, so wind-down with open interest, force-close
+  pairs, and resolved-claim payouts are not covered.
+- `CloseAccount` is exercised only on a tombstoned market, not on an empty
+  portfolio or insurance receipt.
+- A pass is evidence for the tested inputs, not a proof.
