@@ -4,15 +4,15 @@ Archived reports that are small enough to read and specific enough to check.
 
 ## qedsvm/token-corpus.json
 
-The 16-case qedsvm suite: all eight `lean-svm` examples, a direct SPL Token and
-Token-2022 transfer case, and the seven `percolator-lean` cases. Token programs are
+The 17-case qedsvm suite: all eight `lean-svm` examples, a direct SPL Token and
+Token-2022 transfer case, and the eight `percolator-lean` cases. Token programs are
 loaded from pinned ELFs on both sides.
 
 | Field | Value |
 | --- | --- |
 | Baseline | LiteSVM 0.18.2, Agave 4.3.2 |
 | Candidate | qedsvm adapter at qedsvm `8988595` |
-| Summary | 16 total, 16 passed, 0 failed, 0 errors |
+| Summary | 17 total, 17 passed, 0 failed, 0 errors |
 | Tolerated deltas | 1 to 2 CU on CPI steps, per case |
 
 Reproduce:
@@ -31,6 +31,13 @@ The report includes one nested run report per case, each with its own case hash,
 program hash, backend versions, and trust boundary. The HTML dashboard is the
 same data in a static page.
 
+## qedsvm/percolator-sweep.json
+
+A seeded Dex with 1,000,000 surplus sweeps 500,000 to the fee vault, then a
+second call sweeps the remainder, through PDA-signed token transfers.
+
+Verdict: PASS, 0 divergences, 2 tolerated 1 CU deltas.
+
 ## qedsvm/percolator-liquidate.json
 
 A thin short is driven to bankruptcy by seven 5 percent oracle moves, then
@@ -42,10 +49,10 @@ Verdict: PASS, 0 divergences, 2 tolerated 1 CU deltas.
 
 ## qedsvm/percolator-trade.json
 
-Two funded portfolios trade 1,000,000 long and short at the mark price, close
-500,000 bilaterally, refresh both legs, and set and clear the matcher context.
-It covers the margin engine, OI and raw-basis accounting, leg allocation, fees,
-and the premium EWMA.
+Two funded portfolios trade 1,000,000 long and short at the mark price, claim
+the accrued reward share, close 500,000 bilaterally, refresh both legs, set and
+clear the matcher context, wind down, and force close. It covers the margin
+engine, OI and raw-basis accounting, leg allocation, fees, and the premium EWMA.
 
 Verdict: PASS, 0 divergences, 2 tolerated 1 CU deltas.
 

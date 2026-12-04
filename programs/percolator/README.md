@@ -91,9 +91,12 @@ step.
 | 2-3 | `InitPortfolio` | Two funded portfolio owners |
 | 4-5 | `DepositCollateral` | 2,000,000 each into the Dex vault |
 | 6 | `Trade` mode 0 | Open 1,000,000 long and short |
-| 7 | `Trade` mode 1 | Close 500,000 on both sides |
-| 8-9 | `RefreshLeg` | Settle and refresh both legs |
-| 10-11 | `SetPortfolioMatcher` | Set and clear the optional matcher context |
+| 7 | `ClaimReward` | The reward recipient claims the accrued fee share |
+| 8 | `Trade` mode 1 | Close 500,000 on both sides |
+| 9-10 | `RefreshLeg` | Settle and refresh both legs |
+| 11-12 | `SetPortfolioMatcher` | Set and clear the optional matcher context |
+| 13 | `StartWindDown` | The market pauses new risk |
+| 14 | `ForceClosePair` | Both legs close after the exit window |
 
 The open and close exercise the margin engine, OI and raw-basis accounting, leg
 allocation, trade fees, and the premium EWMA.
@@ -112,8 +115,11 @@ allocation, trade fees, and the premium EWMA.
 | 19 | `TombstoneMarket` | The resolved market reaches its terminal state |
 | 20 | `CloseAccount` | Rent is returned and the market is closed |
 
-The core program exposes 24 operations. The corpus covers 20 of them. Force
-close, and the reward and surplus paths are the next expansion.
+`cases/percolator-sweep.toml` sweeps seeded protocol surplus from the Dex vault
+to the fee vault, in two steps, through the PDA-signed token transfer.
+
+The core program exposes 24 operations. The corpus covers 23 of them. Only
+`TradeWithMatcher`, the external matcher CPI path, is not covered.
 
 The top-level cases use the builtin System and SPL Token programs. The
 `cases/qedsvm/` variants load pinned ELFs and run on qedsvm.

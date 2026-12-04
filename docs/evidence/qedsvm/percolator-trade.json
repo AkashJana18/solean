@@ -2,11 +2,11 @@
   "schema_version": 1,
   "tool": {
     "name": "solean",
-    "version": "0.12.0"
+    "version": "0.15.0"
   },
   "case": {
     "name": "percolator/trade",
-    "hash": "c085e73cfc1dd9e5801d58046de45c54718e66be3f97dfd4ad2c3950bcc28b39",
+    "hash": "143a37f89ed60fbfd06e34bceae1ec35c7859965156a8392541f3128c7bfe56f",
     "programs": [
       {
         "name": "percolator",
@@ -27,7 +27,7 @@
       }
     ],
     "accounts": 11,
-    "steps": 12
+    "steps": 15
   },
   "baseline": {
     "name": "litesvm",
@@ -43,8 +43,8 @@
     "ignore_cu": false
   },
   "steps": {
-    "executed": 12,
-    "compared": 12
+    "executed": 15,
+    "compared": 15
   },
   "divergences": [],
   "tolerated": [
@@ -61,12 +61,19 @@
       "candidate": 7924,
       "delta": 1,
       "tolerance": 1
+    },
+    {
+      "step": 7,
+      "baseline": 7939,
+      "candidate": 7938,
+      "delta": 1,
+      "tolerance": 1
     }
   ],
   "verdict": {
     "passed": true,
     "divergence_count": 0,
-    "tolerated_count": 2
+    "tolerated_count": 3
   },
   "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
 }

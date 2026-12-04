@@ -118,7 +118,7 @@ is_writable = false
 
 [[steps]]
 program = "percolator"
-data = "hex:0200000040420f0000000000e803000000000000e8030000000000000000000000000000d007000000000000e80300000000000064000000000000000a000000000000006400000000000000881300000000000040420f0000000000"
+data = "hex:0200000040420f0000000000e803000000000000e8030000000000000000000000000000d007000000000000e80300000000000064000000000000000a000000000000006400000000000000881300000000000040420f00000000000000000000000000e803000000000000e4293c49bbc879f7b7d27a85d1a4152210ed3ebc0fcf5040a1b7dd532f511fe5"
 clock_slot = 1000
 [[steps.accounts]]
 account = "dex"
@@ -285,6 +285,39 @@ is_writable = false
 
 [[steps]]
 program = "percolator"
+data = "hex:150000000000000000"
+clock_slot = 1002
+[[steps.accounts]]
+account = "dex"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "payer"
+is_signer = true
+is_writable = false
+[[steps.accounts]]
+account = "quote_mint"
+is_signer = false
+is_writable = false
+[[steps.accounts]]
+pubkey = "FKjGBKmpxQWcmSBmokTHo1K7JG8mAhUj5okHJ25KaU4o"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "payer_token"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+pubkey = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+is_signer = false
+is_writable = false
+
+[[steps]]
+program = "percolator"
 data = "hex:0b0120a1070000000000"
 clock_slot = 1001
 [[steps.accounts]]
@@ -375,6 +408,40 @@ is_writable = true
 account = "payer"
 is_signer = true
 is_writable = false
+
+[[steps]]
+program = "percolator"
+data = "hex:0e"
+clock_slot = 1100
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "creator"
+is_signer = true
+is_writable = false
+
+[[steps]]
+program = "percolator"
+data = "hex:0f"
+clock_slot = 2100
+[[steps.accounts]]
+account = "dex"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "portfolio_L"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "portfolio_S"
+is_signer = false
+is_writable = true
 
 [expect]
 max_compute_units = 400_000

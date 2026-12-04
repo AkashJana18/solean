@@ -548,12 +548,15 @@ token builtin.
 | 1 | `CreateMarket` | 1,216 | 1,216 | success |
 | 2-3 | `InitPortfolio` x2 | 1,129 | 1,129 | success |
 | 4-5 | `DepositCollateral` 2,000,000 x2 | 7,925 | 7,924 | success |
-| 6 | `Trade` open 1,000,000 | 3,700 | 3,700 | success |
-| 7 | `Trade` close 500,000 | 2,943 | 2,943 | success |
-| 8 | `RefreshLeg` long | 1,064 | 1,064 | success |
-| 9 | `RefreshLeg` short | 1,066 | 1,066 | success |
-| 10 | `SetPortfolioMatcher` to a key | 281 | 281 | success |
-| 11 | `SetPortfolioMatcher` clear | 226 | 226 | success |
+| 6 | `Trade` open 1,000,000 | 3,748 | 3,748 | success |
+| 7 | `ClaimReward` | 7,939 | 7,938 | success |
+| 8 | `Trade` close 500,000 | 2,943 | 2,943 | success |
+| 9 | `RefreshLeg` long | 1,064 | 1,064 | success |
+| 10 | `RefreshLeg` short | 1,066 | 1,066 | success |
+| 11 | `SetPortfolioMatcher` to a key | 281 | 281 | success |
+| 12 | `SetPortfolioMatcher` clear | 226 | 226 | success |
+| 13 | `StartWindDown` | 363 | 363 | success |
+| 14 | `ForceClosePair` | 2,492 | 2,492 | success |
 
 After the trade, the market carries 500,000 open interest on each side. The
 portfolio capitals, per-leg raw basis, cached margins, market OI and raw basis,
@@ -564,14 +567,15 @@ covered by a 1 CU tolerance.
 ### What this establishes
 
 The qedsvm adapter agrees on the margin engine, OI and raw-basis accounting, leg
-allocation, trade fees, the premium EWMA, the open and the bilateral close, and
-the permissionless leg refresh.
+allocation, trade fees, the reward claim, the premium EWMA, the open and the
+bilateral close, the permissionless leg refresh, the matcher context, and the
+wind-down force close.
 
 ### What this does not establish
 
 - The trade is executed at the mark price with no spread, so the execution
   price clamp and spread payment paths are not covered.
-- No liquidation, funding, or insurance fronting happens.
+- The reward claim and force close happen on an empty or flat book.
 - A pass is evidence for the tested inputs, not a proof.
 
 ## 2026-12-04: Percolator liquidation and dead-leg clearing
@@ -620,4 +624,34 @@ the dead-leg clear.
 - The resolved claim pays zero because the shortfall left no realized pool.
 - The insurance is consumed by the settlement, but no insurance fronting
   happens.
+- A pass is evidence for the tested inputs, not a proof.
+
+## 2026-12-04: Percolator surplus sweep
+
+**Verdict: PASS on Agave and qedsvm, 23 of 24 operations.**
+
+`cases/qedsvm/percolator-sweep.toml` sweeps protocol surplus. The Dex account is
+seeded in its post-init state with 1,000,000 surplus and a matching vault
+balance, then `SweepSurplus` moves 500,000 to the fee vault and a second call
+sweeps the remainder.
+
+| Step | Operation | Agave CU | qedsvm CU | Result |
+| --- | --- | --- | --- | --- |
+| 0 | `SweepSurplus` 500,000 | 7,827 | 7,826 | success |
+| 1 | `SweepSurplus` remainder | 7,826 | 7,825 | success |
+
+The vault balance, surplus accounting, and fee vault token balance agree after
+each step. The only differences are 1 CU on each PDA-signed token transfer,
+covered by a 1 CU tolerance.
+
+### What this establishes
+
+The qedsvm adapter agrees on the admin-gated surplus sweep, the partial and the
+full sweep, the PDA-signed token transfer, and the exact conservation of the
+vault balance.
+
+### What this does not establish
+
+- The Dex state is seeded, not built by the corpus, so the invariant between
+  surplus and the vault balance is asserted by the case, not the program.
 - A pass is evidence for the tested inputs, not a proof.

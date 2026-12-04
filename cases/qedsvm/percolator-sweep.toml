@@ -1,0 +1,110 @@
+schema_version = 1
+name = "percolator/sweep"
+description = "percolator-lean SweepSurplus: sweep seeded protocol surplus from the Dex vault to the fee vault, then sweep the remainder."
+payer = "admin"
+
+[[programs]]
+name = "percolator"
+id = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+path = "../../programs/percolator/percolator.so"
+sha256 = "8b7c53baf8bd2ef3fa0a0a6b6a8b2367d9677fc9b50d0532815840263c55d783"
+
+[[programs]]
+name = "spl-token"
+id = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+builtin = false
+path = "../../programs/token/spl_token-3.5.0.so"
+sha256 = "7b44674b9704fa7640fbebfac68389f338b500b8c2bc29175c27ed66838b5a3c"
+
+[[accounts]]
+name = "admin"
+signer_seed = "perc-admin"
+lamports = 5000000000
+
+[[accounts]]
+name = "dex"
+pubkey = "A4GQocNgfQMJQaueZFN1xovwyAXZfAjK2d72JHh4oi8s"
+lamports = 10000000
+owner = "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz"
+data = "hex:5044455802fd0600d26ccf7dfacaa46514fbdf97bc7dad7dea46a43192976c67816955622fc10bf095961d31bd10dbe6701c08009a6393b4b6279a2b3b303e8ff84df141c32e7f45d4cfdb62d86216b0f0f591da65a49164abed58b2d579c27264a58a54289bc330f82b88c064d88a370a1299af20e125382066b8942d41e05dd40e903e0f3cdb7e01000000000000000300000000000000000000000000000040420f000000000000000000000000000000000000000000000000000000000040420f00000000000000000000000000"
+
+[[accounts]]
+name = "quote_mint"
+pubkey = "B4vWVsxBabZFuszLrzWqTwwwnqNi5rLDPRT5TfRHQCWG"
+lamports = 10000000
+owner = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+data = "hex:01000000d26ccf7dfacaa46514fbdf97bc7dad7dea46a43192976c67816955622fc10bf000000000000000000601000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "fee_vault"
+pubkey = "HhkcS4ndMFovXebKz5sfdiVwtZK28yxKJqTbgZszRA1j"
+lamports = 10000000
+owner = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+data = "hex:95961d31bd10dbe6701c08009a6393b4b6279a2b3b303e8ff84df141c32e7f45d26ccf7dfacaa46514fbdf97bc7dad7dea46a43192976c67816955622fc10bf00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[accounts]]
+name = "vault_pda"
+pubkey = "FKjGBKmpxQWcmSBmokTHo1K7JG8mAhUj5okHJ25KaU4o"
+lamports = 10000000
+owner = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+data = "hex:95961d31bd10dbe6701c08009a6393b4b6279a2b3b303e8ff84df141c32e7f45d4cfdb62d86216b0f0f591da65a49164abed58b2d579c27264a58a54289bc33040420f0000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+[[steps]]
+program = "percolator"
+data = "hex:1420a1070000000000"
+[[steps.accounts]]
+account = "dex"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "admin"
+is_signer = true
+is_writable = false
+[[steps.accounts]]
+account = "quote_mint"
+is_signer = false
+is_writable = false
+[[steps.accounts]]
+account = "vault_pda"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "fee_vault"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+pubkey = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+is_signer = false
+is_writable = false
+
+[[steps]]
+program = "percolator"
+data = "hex:140000000000000000"
+[[steps.accounts]]
+account = "dex"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "admin"
+is_signer = true
+is_writable = false
+[[steps.accounts]]
+account = "quote_mint"
+is_signer = false
+is_writable = false
+[[steps.accounts]]
+account = "vault_pda"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "fee_vault"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+pubkey = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+is_signer = false
+is_writable = false
+
+[expect]
+max_compute_units = 400_000
+cu_tolerance = 1
