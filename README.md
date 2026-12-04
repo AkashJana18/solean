@@ -1,6 +1,7 @@
 # solean
 
 [![CI](https://github.com/AkashJana18/solean/actions/workflows/ci.yml/badge.svg)](https://github.com/AkashJana18/solean/actions/workflows/ci.yml)
+[![Nightly corpus](https://github.com/AkashJana18/solean/actions/workflows/nightly.yml/badge.svg)](https://github.com/AkashJana18/solean/actions/workflows/nightly.yml)
 
 Independent differential conformance for Lean-on-Solana artifacts.
 
