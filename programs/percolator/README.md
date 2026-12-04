@@ -96,9 +96,20 @@ step.
 | 10-11 | `SetPortfolioMatcher` | Set and clear the optional matcher context |
 
 The open and close exercise the margin engine, OI and raw-basis accounting, leg
-allocation, trade fees, and the premium EWMA. The core program exposes 24
-operations. The corpus covers 17 of them. Liquidation, insurance fronting, and
-the remaining paths are the next expansion.
+allocation, trade fees, and the premium EWMA.
+
+`cases/percolator-liquidate.toml` pushes the same setup to bankruptcy:
+
+| Step | Operation | What it covers |
+| --- | --- | --- |
+| 0-6 | Init, market, portfolios, deposits, trade | Same setup with a thin short |
+| 7-13 | `UpdateOracle` x7 | A 5 percent ramp bankrupts the short |
+| 14 | `Liquidate` mode 0 | Full close, ADL, and the liquidator fee |
+| 15 | `ClearDeadLeg` | The orphaned long leg is cleared |
+
+The core program exposes 24 operations. The corpus covers 19 of them. Force
+close, resolved claims, and the reward and surplus paths are the next
+expansion.
 
 The top-level cases use the builtin System and SPL Token programs. The
 `cases/qedsvm/` variants load pinned ELFs and run on qedsvm.
