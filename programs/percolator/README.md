@@ -62,8 +62,17 @@ step.
 | 6 | `UpdateMarketAuth` | The new admin burns the role |
 | 7 | `UpdateMarketAuth` | A burned admin cannot act |
 
-The core program exposes 24 operations. The corpus covers 8 of them. Trade,
-liquidation, insurance, and the wind-down path are the next expansion.
+`cases/percolator-insurance.toml` adds the insurance LP path:
+
+| Step | Operation | What it covers |
+| --- | --- | --- |
+| 0 | `InitDex` | Vault creation and Dex header |
+| 1 | `CreateMarket` | Fresh 416-byte market |
+| 2 | `DepositInsurance` | LP transfer into the Dex vault and share mint |
+| 3 | `WithdrawInsurance` | PDA-signed payout and share burn |
+
+The core program exposes 24 operations. The corpus covers 10 of them. Trade,
+liquidation, and the wind-down path are the next expansion.
 
 The top-level cases use the builtin System and SPL Token programs. The
 `cases/qedsvm/` variants load pinned ELFs and run on qedsvm.

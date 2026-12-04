@@ -462,3 +462,37 @@ rejection.
 - No position has been opened, so trading, margin, ADL, and liquidation remain
   untested.
 - A pass is evidence for the tested inputs, not a proof.
+
+## 2026-12-04: Percolator insurance LP path
+
+**Verdict: PASS on Agave and qedsvm, 10 of 24 operations.**
+
+`cases/qedsvm/percolator-insurance.toml` adds the per-market insurance LP path.
+The top-level `cases/percolator-insurance.toml` runs the same steps against the
+native token builtin.
+
+| Step | Operation | Agave CU | qedsvm CU | Result |
+| --- | --- | --- | --- | --- |
+| 0 | `InitDex` | 9,582 | 9,582 | success |
+| 1 | `CreateMarket` | 1,216 | 1,216 | success |
+| 2 | `DepositInsurance` 1,000,000 | 8,259 | 8,258 | success |
+| 3 | `WithdrawInsurance` 1,000,000 | 7,944 | 7,943 | success |
+
+The deposit moves quote tokens into the Dex vault and mints 1,000,000 shares on a
+fresh 88-byte `InsReceipt`. The withdrawal burns the shares and pays the same
+amount back through a PDA-signed token transfer. The LP token balance, market
+insurance, Dex vault balance, and receipt shares agree after every step. The only
+differences are 1 CU on each token CPI, covered by a 1 CU tolerance.
+
+### What this establishes
+
+The qedsvm adapter agrees on the first LP deposit, the share mint, the insurance
+accounting, the empty-market withdrawal path, and the PDA-signed payout.
+
+### What this does not establish
+
+- The case covers the first deposit and a full withdrawal, not multiple LPs or
+  proportional payouts.
+- The market is empty, so the `OI > 0` cooldown and fronting checks are not
+  covered.
+- A pass is evidence for the tested inputs, not a proof.

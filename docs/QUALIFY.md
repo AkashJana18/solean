@@ -39,9 +39,9 @@ has three jobs:
 | Job | Input | Candidate | Cases |
 | --- | --- | --- | --- |
 | `agave` | generated Lean counter, seed 99 | Agave | 1,000 |
-| `agave` | `cases/` | Agave | 22 |
+| `agave` | `cases/` | Agave | 24 |
 | `agave` | build-diff pairs | Agave | 2 |
-| `qedsvm` | `cases/qedsvm/` | qedsvm `8988595` | 12 |
+| `qedsvm` | `cases/qedsvm/` | qedsvm `8988595` | 13 |
 | `leanclient` | generated Lean counter, seed 99 | LeanClient 0.19.0 | 250 |
 
 The generated corpus is seeded, so a failing run reproduces with:
@@ -63,8 +63,8 @@ its `.lake` build afterwards. The LeanClient job is slower because each case sta
 
 ## What the gate covers
 
-- 22 pinned cases on Agave.
-- The 12 qedsvm-compatible cases on Agave.
+- 24 pinned cases on Agave.
+- The 13 qedsvm-compatible cases on Agave.
 - The Rust counter build diff.
 - The Anchor vault build diff.
 
