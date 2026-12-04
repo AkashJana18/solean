@@ -441,6 +441,75 @@ account = "portfolio_L"
 is_signer = false
 is_writable = true
 
+[[steps]]
+program = "percolator"
+data = "hex:0e"
+clock_slot = 1017
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "creator"
+is_signer = true
+is_writable = false
+
+[[steps]]
+program = "percolator"
+data = "hex:10"
+clock_slot = 1018
+[[steps.accounts]]
+account = "dex"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+
+[[steps]]
+program = "percolator"
+data = "hex:11"
+clock_slot = 1019
+[[steps.accounts]]
+account = "dex"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "portfolio_L"
+is_signer = false
+is_writable = true
+
+[[steps]]
+program = "percolator"
+data = "hex:12"
+clock_slot = 1020
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+
+[[steps]]
+program = "percolator"
+data = "hex:13"
+clock_slot = 1021
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "creator"
+is_signer = true
+is_writable = false
+[[steps.accounts]]
+account = "payer"
+is_signer = false
+is_writable = true
+
 [expect]
 max_compute_units = 400_000
 cu_tolerance = 1

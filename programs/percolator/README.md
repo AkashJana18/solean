@@ -106,10 +106,14 @@ allocation, trade fees, and the premium EWMA.
 | 7-13 | `UpdateOracle` x7 | A 5 percent ramp bankrupts the short |
 | 14 | `Liquidate` mode 0 | Full close, ADL, and the liquidator fee |
 | 15 | `ClearDeadLeg` | The orphaned long leg is cleared |
+| 16 | `StartWindDown` | The market pauses new risk |
+| 17 | `ResolveMarket` | Resolution with zero open interest |
+| 18 | `ClaimResolved` | The flat winner leg claims a zero payout |
+| 19 | `TombstoneMarket` | The resolved market reaches its terminal state |
+| 20 | `CloseAccount` | Rent is returned and the market is closed |
 
-The core program exposes 24 operations. The corpus covers 19 of them. Force
-close, resolved claims, and the reward and surplus paths are the next
-expansion.
+The core program exposes 24 operations. The corpus covers 20 of them. Force
+close, and the reward and surplus paths are the next expansion.
 
 The top-level cases use the builtin System and SPL Token programs. The
 `cases/qedsvm/` variants load pinned ELFs and run on qedsvm.

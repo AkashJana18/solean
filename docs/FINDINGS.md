@@ -576,7 +576,7 @@ the permissionless leg refresh.
 
 ## 2026-12-04: Percolator liquidation and dead-leg clearing
 
-**Verdict: PASS on Agave and qedsvm, 19 of 24 operations.**
+**Verdict: PASS on Agave and qedsvm, 20 of 24 operations.**
 
 `cases/qedsvm/percolator-liquidate.toml` drives a thin short to bankruptcy and
 liquidates it. The top-level `cases/percolator-liquidate.toml` runs the same
@@ -592,13 +592,20 @@ steps against the native token builtin.
 | 7-13 | `UpdateOracle` +5 percent x7 | 713 | 713 | success |
 | 14 | `Liquidate` mode 0 | 2,656 | 2,656 | success |
 | 15 | `ClearDeadLeg` | 1,040 | 1,040 | success |
+| 16 | `StartWindDown` | 363 | 363 | success |
+| 17 | `ResolveMarket` | 372 | 372 | success |
+| 18 | `ClaimResolved` | 657 | 657 | success |
+| 19 | `TombstoneMarket` | 156 | 156 | success |
+| 20 | `CloseAccount` | 658 | 658 | success |
 
 The seven-step ramp moves the mark price from 1,000,000 to 1,407,099. The short
 loses 407,100 against an equity of 354,000, so the liquidation closes the whole
 leg, applies the ADL reduction to both sides, pays the liquidator fee out of the
-Dex vault, and the orphaned long leg clears. The market OI, raw basis, ADL
-indexes, insurance, vault balance, and both portfolios agree after every step.
-The only differences are 1 CU on each collateral deposit token CPI.
+Dex vault, and the orphaned long leg clears. The market then winds down, resolves
+with a zero payout claim for the flat winner leg, tombstones, and closes with the
+rent returned. The market OI, raw basis, ADL indexes, insurance, vault balance,
+and both portfolios agree after every step. The only differences are 1 CU on
+each collateral deposit token CPI.
 
 ### What this establishes
 
@@ -610,6 +617,7 @@ the dead-leg clear.
 
 - The liquidation uses mode 0. The counterparty takeover path in mode 1 is not
   covered.
+- The resolved claim pays zero because the shortfall left no realized pool.
 - The insurance is consumed by the settlement, but no insurance fronting
   happens.
 - A pass is evidence for the tested inputs, not a proof.

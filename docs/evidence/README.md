@@ -35,7 +35,8 @@ same data in a static page.
 
 A thin short is driven to bankruptcy by seven 5 percent oracle moves, then
 closed with a mode 0 liquidation, ADL reduction, and a liquidator fee transfer.
-The orphaned long leg is cleared.
+The orphaned long leg is cleared, the market winds down and resolves with a zero
+payout claim, and the tombstoned market closes with the rent returned.
 
 Verdict: PASS, 0 divergences, 2 tolerated 1 CU deltas.
 

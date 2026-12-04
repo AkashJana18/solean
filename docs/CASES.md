@@ -25,7 +25,7 @@ under `cases/qedsvm/`.
 | `percolator-insurance.toml` | `percolator-lean` core | 4 | InitDex, market creation, insurance deposit, and insurance withdrawal |
 | `percolator-lifecycle.toml` | `percolator-lean` core | 6 | InitDex, market creation, wind-down, resolution, tombstone, and rent reclaim |
 | `percolator-trade.toml` | `percolator-lean` core | 12 | InitDex, market creation, funded portfolios, open 1,000,000, close 500,000, leg refresh, and matcher context |
-| `percolator-liquidate.toml` | `percolator-lean` core | 16 | InitDex, market creation, trade, a seven-step oracle ramp, mode 0 liquidation, and clearing the dead leg |
+| `percolator-liquidate.toml` | `percolator-lean` core | 21 | InitDex, market creation, trade, a seven-step oracle ramp, mode 0 liquidation, dead-leg clearing, resolution, claim, tombstone, and rent reclaim |
 | `token-transfers.toml` | SPL Token and Token-2022 | 6 | Successful, insufficient-funds, and owner-mismatch transfers on both token programs |
 
 Run the suite:
@@ -61,7 +61,7 @@ qedsvm-compatible variants.
 | `percolator-insurance.toml` | `percolator-lean` core | 4 | InitDex, market creation, insurance deposit, and insurance withdrawal |
 | `percolator-lifecycle.toml` | `percolator-lean` core | 6 | InitDex, market creation, wind-down, resolution, tombstone, and rent reclaim |
 | `percolator-trade.toml` | `percolator-lean` core | 12 | InitDex, market creation, funded portfolios, open 1,000,000, close 500,000, leg refresh, and matcher context |
-| `percolator-liquidate.toml` | `percolator-lean` core | 16 | InitDex, market creation, trade, a seven-step oracle ramp, mode 0 liquidation, and clearing the dead leg |
+| `percolator-liquidate.toml` | `percolator-lean` core | 21 | InitDex, market creation, trade, a seven-step oracle ramp, mode 0 liquidation, dead-leg clearing, resolution, claim, tombstone, and rent reclaim |
 
 ## Build-diff cases
 

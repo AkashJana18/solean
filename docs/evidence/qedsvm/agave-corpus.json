@@ -2,7 +2,7 @@
   "schema_version": 1,
   "tool": {
     "name": "solean",
-    "version": "0.13.0"
+    "version": "0.14.0"
   },
   "baseline": {
     "name": "litesvm",
@@ -28,7 +28,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "counter/increment-and-return",
@@ -80,7 +80,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "lean/amm",
@@ -132,7 +132,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "lean/bonding-curve",
@@ -184,7 +184,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "lean/dutch-auction",
@@ -236,7 +236,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "lean/lending",
@@ -288,7 +288,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "percolator/init-dex",
@@ -340,7 +340,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "percolator/insurance",
@@ -392,7 +392,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "percolator/lifecycle",
@@ -444,11 +444,11 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "percolator/liquidate",
-          "hash": "b8092a0b5310dbf871b68f8632d6496f0e7900f757fc459548827dc28dbd7bfe",
+          "hash": "202a32941187da80d73b8e1a6f3e795b067aef83bf018d5639df8abc34a3b4cc",
           "programs": [
             {
               "name": "percolator",
@@ -458,7 +458,7 @@
             }
           ],
           "accounts": 11,
-          "steps": 16
+          "steps": 21
         },
         "baseline": {
           "name": "litesvm",
@@ -474,8 +474,8 @@
           "ignore_cu": false
         },
         "steps": {
-          "executed": 16,
-          "compared": 16
+          "executed": 21,
+          "compared": 21
         },
         "divergences": [],
         "tolerated": [],
@@ -496,7 +496,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "percolator/market",
@@ -548,7 +548,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "percolator/ops",
@@ -600,7 +600,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "percolator/trade",
@@ -652,7 +652,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "lean/amm",
@@ -721,7 +721,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "lean/bonding-curve",
@@ -790,7 +790,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "lean/counter/transitions",
@@ -842,7 +842,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "lean/dutch-auction",
@@ -911,7 +911,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "lean/hashcheck",
@@ -963,7 +963,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "lean/lending",
@@ -1032,7 +1032,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "lean/noop",
@@ -1084,7 +1084,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "lean/vault",
@@ -1136,7 +1136,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "percolator/init-dex",
@@ -1205,7 +1205,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "percolator/insurance",
@@ -1268,7 +1268,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "percolator/lifecycle",
@@ -1331,11 +1331,11 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "percolator/liquidate",
-          "hash": "ecc4a1b5ad7298e1ce4cb7fd1063a20ab03430cd2f1c8e98f5c7a6e79bb797fc",
+          "hash": "30cf353706e767d15fae207c64d12a51073bf281b90049e3751ee24f713288b8",
           "programs": [
             {
               "name": "percolator",
@@ -1356,7 +1356,7 @@
             }
           ],
           "accounts": 11,
-          "steps": 16
+          "steps": 21
         },
         "baseline": {
           "name": "litesvm",
@@ -1372,8 +1372,8 @@
           "ignore_cu": false
         },
         "steps": {
-          "executed": 16,
-          "compared": 16
+          "executed": 21,
+          "compared": 21
         },
         "divergences": [],
         "tolerated": [],
@@ -1394,7 +1394,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "percolator/market",
@@ -1457,7 +1457,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "percolator/ops",
@@ -1520,7 +1520,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "percolator/trade",
@@ -1583,7 +1583,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "token/transfers",
@@ -1641,7 +1641,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "system/transfer/insufficient-funds",
@@ -1692,7 +1692,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.13.0"
+          "version": "0.14.0"
         },
         "case": {
           "name": "system/transfer/happy-path",

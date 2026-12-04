@@ -46,7 +46,7 @@ picked.
   qedsvm agree on all eight examples, a direct SPL Token and Token-2022 transfer
   case, and the `percolator-lean` lifecycle. Token programs are loaded from
   pinned ELFs so both sides run the same bytes.
-- `percolator-lean` `InitDex` plus a nineteen-operation lifecycle in the corpus:
+- `percolator-lean` `InitDex` plus a twenty-operation lifecycle in the corpus:
   fee update, portfolio creation, collateral deposit and withdraw, market
   creation, an oracle update, market-admin rotation and burn, insurance deposit
   and withdraw, market wind-down, resolution, tombstone, and rent reclaim, a
@@ -67,7 +67,7 @@ picked.
 
 1. A public pass-rate trend and divergence triage queue. The nightly workflow,
    dashboard, and run history exist; a trend page and triage queue do not.
-2. The remaining Percolator operations. 19 of 24 are covered.
+2. The remaining Percolator operations. 20 of 24 are covered.
 3. A trust report that records the Lean toolchain, compiler commit, program
    hashes, and the exact proof boundary.
 4. A reproducible build attestation tied to `solana-verify`.
