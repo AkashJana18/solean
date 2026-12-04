@@ -64,8 +64,8 @@ picked.
 
 ## What is missing
 
-1. A nightly corpus with a published pass rate and divergence list. The workflow
-   and dashboard exist; the published history and triage queue do not.
+1. A public pass-rate trend and divergence triage queue. The nightly workflow,
+   dashboard, and run history exist; a trend page and triage queue do not.
 2. The remaining Percolator operations. 14 of 24 are covered.
 3. A trust report that records the Lean toolchain, compiler commit, program
    hashes, and the exact proof boundary.
