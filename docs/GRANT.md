@@ -9,10 +9,10 @@ repository. It is not a claim that the work is complete.
 artifacts. It executes the same scenario on Agave and a second SVM, or on two
 builds of the same program, then reports every behavioral divergence with a
 minimized reproduction. The qedsvm adapter, all eight `lean-svm` examples, a
-direct token transfer case, and a first `percolator-lean` case already work
-cross-implementation. This grant extends that to a nightly qualification run and
-a release pack, so a Lean compiler change can be qualified with evidence instead
-of a self-reported test run.
+direct token transfer case, and 23 of the 24 `percolator-lean` operations
+already work cross-implementation. This grant extends that to a nightly
+qualification run and a release pack, so a Lean compiler change can be qualified
+with evidence instead of a self-reported test run.
 
 ## Why now
 
