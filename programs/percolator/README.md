@@ -49,8 +49,17 @@ The deposit and withdraw steps emit `sol_log_64_` events. The case checks the
 portfolio capital, the Dex vault balance, and the owner token balance after each
 step.
 
-The core program exposes 24 operations. The corpus covers 5 of them. Market
-creation, trade, oracle, insurance, and liquidation are the next expansion.
+`cases/percolator-market.toml` adds market creation and oracle updates:
 
-The top-level case uses the builtin System and SPL Token programs. The
-`cases/qedsvm/percolator-ops.toml` variant loads pinned ELFs and runs on qedsvm.
+| Step | Operation | What it covers |
+| --- | --- | --- |
+| 0 | `InitDex` | Vault creation and Dex header |
+| 1 | `CreateMarket` | Fresh 416-byte market, risk parameters, and initial price |
+| 2 | `UpdateOracle` | Oracle authority moves the mark price at a later slot |
+| 3 | `UpdateOracle` | A non-oracle signer is rejected |
+
+The core program exposes 24 operations. The corpus covers 7 of them. Trade,
+liquidation, insurance, and the wind-down path are the next expansion.
+
+The top-level cases use the builtin System and SPL Token programs. The
+`cases/qedsvm/` variants load pinned ELFs and run on qedsvm.

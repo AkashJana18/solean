@@ -337,11 +337,10 @@ took.
 
 The token fixtures are SPL Token 3.5.0 and Token-2022 11.0.0, copied from the
 `litesvm` 0.18.2 crate. Their hashes are pinned in the cases and in
-`programs/token/README.md`. The 11th case in the suite, the Percolator
-lifecycle, is in the next section.
+`programs/token/README.md`. The remaining Percolator cases are in the next sections.
 
 Evidence: `docs/evidence/qedsvm/token-corpus.json` and `.html`. The nightly
-qedsvm job reproduced 11 of 11 on Ubuntu x86-64 on 2026-12-01.
+qedsvm job reproduced the suite on Ubuntu x86-64 on 2026-12-01.
 
 ### Normalization fixes
 
@@ -420,4 +419,39 @@ rejected unauthorized call.
 - 19 of the 24 operations are still uncovered.
 - The case uses a flat portfolio, so the per-leg margin and freshness checks are
   not exercised.
+- A pass is evidence for the tested inputs, not a proof.
+
+## 2026-12-04: Percolator market creation and oracle updates
+
+**Verdict: PASS on Agave and qedsvm, 7 of 24 operations.**
+
+`cases/qedsvm/percolator-market.toml` runs `InitDex`, creates a market, moves the
+mark price at a later slot, and rejects a non-oracle signer. The top-level
+`cases/percolator-market.toml` runs the same steps against the native token
+builtin.
+
+| Step | Operation | Agave CU | qedsvm CU | Result |
+| --- | --- | --- | --- | --- |
+| 0 | `InitDex` | 9,582 | 9,582 | success |
+| 1 | `CreateMarket` | 1,216 | 1,216 | success |
+| 2 | `UpdateOracle` to 1.05 | 566 | 566 | success |
+| 3 | `UpdateOracle` by a non-oracle | 186 | 186 | `custom(102)` |
+
+The market account after creation matches byte for byte: magic, status, market
+id, dex key, oracle authority, market admin, mark price, last oracle slot, risk
+parameters, ADL and K indexes, and the premium EWMA. The oracle update changes
+`markPrice` and `lastOracleSlot` to the expected values.
+
+### What this establishes
+
+The qedsvm adapter agrees on market account creation, the 92-byte parameter
+encoding, the risk-parameter validation, the oracle authority check, a
+slot-gated price update, and the unauthorized rejection.
+
+### What this does not establish
+
+- The market is empty during the oracle update, so the fast-snap path is used
+  and the loaded-market clamp and funding paths are not covered.
+- No position has been opened, so trading, margin, ADL, and liquidation remain
+  untested.
 - A pass is evidence for the tested inputs, not a proof.
