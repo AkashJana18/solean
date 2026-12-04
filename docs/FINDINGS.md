@@ -423,7 +423,7 @@ rejected unauthorized call.
 
 ## 2026-12-04: Percolator market creation and oracle updates
 
-**Verdict: PASS on Agave and qedsvm, 7 of 24 operations.**
+**Verdict: PASS on Agave and qedsvm, 8 of 24 operations.**
 
 `cases/qedsvm/percolator-market.toml` runs `InitDex`, creates a market, moves the
 mark price at a later slot, and rejects a non-oracle signer. The top-level
@@ -436,17 +436,24 @@ builtin.
 | 1 | `CreateMarket` | 1,216 | 1,216 | success |
 | 2 | `UpdateOracle` to 1.05 | 566 | 566 | success |
 | 3 | `UpdateOracle` by a non-oracle | 186 | 186 | `custom(102)` |
+| 4 | `UpdateMarketAuth` rotate to payer | 283 | 283 | success |
+| 5 | `UpdateMarketAuth` by the old admin | 222 | 222 | `custom(102)` |
+| 6 | `UpdateMarketAuth` burn by the new admin | 233 | 233 | success |
+| 7 | `UpdateMarketAuth` after the burn | 196 | 196 | `custom(102)` |
 
 The market account after creation matches byte for byte: magic, status, market
 id, dex key, oracle authority, market admin, mark price, last oracle slot, risk
 parameters, ADL and K indexes, and the premium EWMA. The oracle update changes
-`markPrice` and `lastOracleSlot` to the expected values.
+`markPrice` and `lastOracleSlot` to the expected values. The admin rotation
+moves the role to a new signer, the old signer is rejected, the new signer burns
+the role, and the burned role rejects every signer.
 
 ### What this establishes
 
 The qedsvm adapter agrees on market account creation, the 92-byte parameter
 encoding, the risk-parameter validation, the oracle authority check, a
-slot-gated price update, and the unauthorized rejection.
+slot-gated price update, admin rotation, the burn path, and every unauthorized
+rejection.
 
 ### What this does not establish
 

@@ -46,9 +46,10 @@ picked.
   qedsvm agree on all eight examples, a direct SPL Token and Token-2022 transfer
   case, and the `percolator-lean` lifecycle. Token programs are loaded from
   pinned ELFs so both sides run the same bytes.
-- `percolator-lean` `InitDex` plus a seven-operation lifecycle in the corpus:
+- `percolator-lean` `InitDex` plus an eight-operation lifecycle in the corpus:
   fee update, portfolio creation, collateral deposit and withdraw, market
-  creation, and an oracle update, including System and Token CPIs.
+  creation, an oracle update, and market-admin rotation and burn, including
+  System and Token CPIs.
 - A build-diff mode for sBPF v0 versus v3, proven on the Rust counter and a real
   Anchor token vault. The counter has identical behavior with a 6 CU delta per
   step; the Anchor vault has identical state and event data with 14 to 22 CU
@@ -64,7 +65,7 @@ picked.
 
 1. A nightly corpus with a published pass rate and divergence list. The workflow
    and dashboard exist; the published history and triage queue do not.
-2. The remaining Percolator operations. 7 of 24 are covered.
+2. The remaining Percolator operations. 8 of 24 are covered.
 3. A trust report that records the Lean toolchain, compiler commit, program
    hashes, and the exact proof boundary.
 4. A reproducible build attestation tied to `solana-verify`.

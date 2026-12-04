@@ -33,9 +33,10 @@ same data in a static page.
 
 ## qedsvm/percolator-market.json
 
-`InitDex`, `CreateMarket`, a successful oracle update, and a rejected oracle
-update. The case checks the 416-byte market account, the 92-byte parameter
-encoding, the slot-gated price update, and the authority check.
+`InitDex`, `CreateMarket`, a successful oracle update, a rejected oracle update,
+and market-admin rotation, rejection, burn, and post-burn rejection. The case
+checks the 416-byte market account, the 92-byte parameter encoding, the
+slot-gated price update, and both authority checks.
 
 Verdict: PASS, 0 divergences, 0 tolerated deltas.
 

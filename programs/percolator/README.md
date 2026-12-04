@@ -57,8 +57,12 @@ step.
 | 1 | `CreateMarket` | Fresh 416-byte market, risk parameters, and initial price |
 | 2 | `UpdateOracle` | Oracle authority moves the mark price at a later slot |
 | 3 | `UpdateOracle` | A non-oracle signer is rejected |
+| 4 | `UpdateMarketAuth` | The market admin rotates to a new signer |
+| 5 | `UpdateMarketAuth` | The old admin is rejected |
+| 6 | `UpdateMarketAuth` | The new admin burns the role |
+| 7 | `UpdateMarketAuth` | A burned admin cannot act |
 
-The core program exposes 24 operations. The corpus covers 7 of them. Trade,
+The core program exposes 24 operations. The corpus covers 8 of them. Trade,
 liquidation, insurance, and the wind-down path are the next expansion.
 
 The top-level cases use the builtin System and SPL Token programs. The

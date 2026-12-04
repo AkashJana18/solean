@@ -167,5 +167,61 @@ account = "payer"
 is_signer = true
 is_writable = false
 
+[[steps]]
+program = "percolator"
+data = "hex:0300"
+clock_slot = 1003
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "creator"
+is_signer = true
+is_writable = false
+[[steps.accounts]]
+account = "payer"
+is_signer = false
+is_writable = false
+
+[[steps]]
+program = "percolator"
+data = "hex:0300"
+clock_slot = 1004
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "creator"
+is_signer = true
+is_writable = false
+
+[[steps]]
+program = "percolator"
+data = "hex:0300"
+clock_slot = 1005
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "payer"
+is_signer = true
+is_writable = false
+
+[[steps]]
+program = "percolator"
+data = "hex:0300"
+clock_slot = 1006
+[[steps.accounts]]
+account = "market"
+is_signer = false
+is_writable = true
+[[steps.accounts]]
+account = "payer"
+is_signer = true
+is_writable = false
+
 [expect]
 max_compute_units = 400_000
