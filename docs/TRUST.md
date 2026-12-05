@@ -114,8 +114,8 @@ The JSON report is the artifact to archive. The human report is a convenience.
   `WithdrawCollateral`, `DepositInsurance`, `WithdrawInsurance`,
   `StartWindDown`, `ResolveMarket`, `TombstoneMarket`, `CloseAccount`,
   `UpdateOracle`, `Trade`, `RefreshLeg`, `SetPortfolioMatcher`, `Liquidate`,
-  `ClearDeadLeg`, `ClaimResolved`, `ForceClosePair`, `SweepSurplus`, and
-  `ClaimReward`.
+  `ClearDeadLeg`, `ClaimResolved`, `ForceClosePair`, `SweepSurplus`,
+  `ClaimReward`, and `TradeWithMatcher`.
 - Build diff compares two builds on one VM. It does not compare two clients, and
   it does not explain why the bytecode changed. Use `sbpf-eye` for the bytecode
   diff and `solean` for the behavioral check.

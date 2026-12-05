@@ -45,7 +45,8 @@ The adapter implements `docs/ADAPTERS.md`. It registers non-builtin programs,
 seeds the declared accounts, executes each step through `qedsvm::Svm`, updates
 the account map from `resulting_accounts`, and snapshots every request account
 that exists. It applies a step's `clock_slot` by rebuilding the VM with the
-pinned default sysvars and the requested Clock slot.
+pinned default sysvars and the requested Clock slot, and it presents registered
+program accounts as executable when a step passes one to an instruction.
 
 ## Limits
 

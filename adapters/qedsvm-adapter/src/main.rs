@@ -162,6 +162,14 @@ fn run() -> Result<()> {
         accounts.insert(parse_pubkey(&account.pubkey)?, shared);
     }
 
+    // Registered programs are executable on-chain. When a step passes a program
+    // account to an instruction, present it as an executable account owned by
+    // the upgradeable loader, like the Agave baseline does.
+    let program_ids: std::collections::HashSet<Pubkey> =
+        programs.iter().map(|(id, _)| *id).collect();
+    let loader = Pubkey::from_str("BPFLoaderUpgradeab1e11111111111111111111111")
+        .context("invalid loader pubkey")?;
+
     let mut steps = Vec::with_capacity(request.steps.len());
     let mut clock_slot: Option<u64> = None;
     for (index, step) in request.steps.iter().enumerate() {
@@ -191,7 +199,21 @@ fn run() -> Result<()> {
             .iter()
             .map(|meta| {
                 let pubkey = parse_pubkey(&meta.pubkey)?;
-                let account = accounts.get(&pubkey).cloned().unwrap_or_default();
+                let account = accounts
+                    .get(&pubkey)
+                    .cloned()
+                    .or_else(|| {
+                        program_ids.contains(&pubkey).then(|| {
+                            AccountSharedData::from(Account {
+                                lamports: 1,
+                                data: Vec::new(),
+                                owner: loader,
+                                executable: true,
+                                rent_epoch: 0,
+                            })
+                        })
+                    })
+                    .unwrap_or_default();
                 Ok((pubkey, account))
             })
             .collect::<Result<Vec<_>>>()?;

@@ -118,8 +118,11 @@ allocation, trade fees, and the premium EWMA.
 `cases/percolator-sweep.toml` sweeps seeded protocol surplus from the Dex vault
 to the fee vault, in two steps, through the PDA-signed token transfer.
 
-The core program exposes 24 operations. The corpus covers 23 of them. Only
-`TradeWithMatcher`, the external matcher CPI path, is not covered.
+`cases/percolator-matcher.toml` covers the last operation. The LP portfolio
+binds the matcher context, and `TradeWithMatcher` makes a zero-signer CPI-Out
+call into `programs/matcher`, a minimal external fixture that fills 500,000 at
+the mark price. The core program exposes 24 operations. The corpus covers all
+24 of them.
 
 The top-level cases use the builtin System and SPL Token programs. The
 `cases/qedsvm/` variants load pinned ELFs and run on qedsvm.

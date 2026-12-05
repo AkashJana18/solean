@@ -655,3 +655,45 @@ vault balance.
 - The Dex state is seeded, not built by the corpus, so the invariant between
   surplus and the vault balance is asserted by the case, not the program.
 - A pass is evidence for the tested inputs, not a proof.
+
+## 2026-12-05: Percolator TradeWithMatcher, all 24 operations
+
+**Verdict: PASS on Agave and qedsvm, 24 of 24 operations.**
+
+`cases/qedsvm/percolator-matcher.toml` covers the last operation. The LP
+portfolio binds a matcher context, then `TradeWithMatcher` makes a zero-signer
+CPI-Out call into `programs/matcher`, a minimal external fixture compiled to
+sBPF v3 that fills every offer at the mark price.
+
+| Step | Operation | Agave CU | qedsvm CU | Result |
+| --- | --- | --- | --- | --- |
+| 0 | `InitDex` | 9,582 | 9,582 | success |
+| 1 | `CreateMarket` | 1,216 | 1,216 | success |
+| 2-3 | `InitPortfolio` x2 | 1,129 | 1,129 | success |
+| 4-5 | `DepositCollateral` 2,000,000 x2 | 7,925 | 7,924 | success |
+| 6 | `SetPortfolioMatcher` bind | 281 | 281 | success |
+| 7 | `TradeWithMatcher` fill 500,000 | 5,749 | 5,749 | success |
+
+The matcher request carries the offer basket (mode, side, max quantity, limit
+price, mark price, and move cap), and the response carries the `MRET` header,
+the echoed sequence, and the quote. The taker opens 500,000 long against the
+LP's short at the mark price. The matcher context header, the sequence echo, the
+filled legs, the market OI, and both portfolios agree after the fill. The only
+differences are 1 CU on each collateral deposit token CPI.
+
+This completes the Percolator instruction set: all 24 operations now run on
+Agave and qedsvm and agree, including the untrusted external program call.
+
+### What this establishes
+
+The qedsvm adapter agrees on an invoke into an external executable program, the
+response validation, and the fill that follows. The adapter now presents
+registered program accounts as executable when a step passes one to an
+instruction.
+
+### What this does not establish
+
+- The matcher fixture is a trivial conforming matcher. Malicious or complex
+  matchers are not exercised.
+- The trade fills at the mark price with no spread.
+- A pass is evidence for the tested inputs, not a proof.

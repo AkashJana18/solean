@@ -9,8 +9,8 @@ repository. It is not a claim that the work is complete.
 artifacts. It executes the same scenario on Agave and a second SVM, or on two
 builds of the same program, then reports every behavioral divergence with a
 minimized reproduction. The qedsvm adapter, all eight `lean-svm` examples, a
-direct token transfer case, and 23 of the 24 `percolator-lean` operations
-already work cross-implementation. This grant extends that to a nightly
+direct token transfer case, and all 24 `percolator-lean` operations already
+work cross-implementation. This grant extends that to a nightly
 qualification run and a release pack, so a Lean compiler change can be qualified
 with evidence instead of a self-reported test run.
 
@@ -42,11 +42,11 @@ picked.
   unknown instruction, executed through the harness.
 - All eight `lean-svm` examples compiled at commit `1f8b057` to sBPF v3:
   Counter, Noop, Vault, HashCheck, Amm, BondingCurve, DutchAuction, and Lending.
-- A working qedsvm adapter and a 17-case cross-implementation pass: Agave and
+- A working qedsvm adapter and an 18-case cross-implementation pass: Agave and
   qedsvm agree on all eight examples, a direct SPL Token and Token-2022 transfer
   case, and the `percolator-lean` lifecycle. Token programs are loaded from
   pinned ELFs so both sides run the same bytes.
-- `percolator-lean` `InitDex` plus a twenty-three-operation lifecycle in the corpus:
+- `percolator-lean` `InitDex` plus all 24 operations in the corpus:
   fee update, portfolio creation, collateral deposit and withdraw, market
   creation, an oracle update, market-admin rotation and burn, insurance deposit
   and withdraw, market wind-down, resolution, tombstone, and rent reclaim, a
@@ -59,7 +59,7 @@ picked.
 - LeanClient's `leansol` as a third backend. Noop, Vault, and HashCheck agree
   with Agave in Ubuntu CI.
 - Milestone 1 is complete: all eight examples and the Percolator cases are
-  pinned, with Agave reports and a 17-case qedsvm-compatible subset.
+  pinned, with Agave reports and an 18-case qedsvm-compatible subset.
 - A test suite covering the parser, comparator, reports, generator, shrinker,
   corpus runner, LiteSVM backend, protocol adapter, and CLI.
 
@@ -67,8 +67,8 @@ picked.
 
 1. A public pass-rate trend and divergence triage queue. The nightly workflow,
    dashboard, and run history exist; a trend page and triage queue do not.
-2. The remaining Percolator operation. 23 of 24 are covered, and only the
-   external matcher CPI path is left.
+2. The remaining Percolator operations. All 24 are covered, including the
+   external matcher CPI path.
 3. A trust report that records the Lean toolchain, compiler commit, program
    hashes, and the exact proof boundary.
 4. A reproducible build attestation tied to `solana-verify`.

@@ -4,15 +4,15 @@ Archived reports that are small enough to read and specific enough to check.
 
 ## qedsvm/token-corpus.json
 
-The 17-case qedsvm suite: all eight `lean-svm` examples, a direct SPL Token and
-Token-2022 transfer case, and the eight `percolator-lean` cases. Token programs are
+The 18-case qedsvm suite: all eight `lean-svm` examples, a direct SPL Token and
+Token-2022 transfer case, and the nine `percolator-lean` cases. Token programs are
 loaded from pinned ELFs on both sides.
 
 | Field | Value |
 | --- | --- |
 | Baseline | LiteSVM 0.18.2, Agave 4.3.2 |
 | Candidate | qedsvm adapter at qedsvm `8988595` |
-| Summary | 17 total, 17 passed, 0 failed, 0 errors |
+| Summary | 18 total, 18 passed, 0 failed, 0 errors |
 | Tolerated deltas | 1 to 2 CU on CPI steps, per case |
 
 Reproduce:
@@ -30,6 +30,15 @@ cargo run -- corpus \
 The report includes one nested run report per case, each with its own case hash,
 program hash, backend versions, and trust boundary. The HTML dashboard is the
 same data in a static page.
+
+## qedsvm/percolator-matcher.json
+
+`TradeWithMatcher` fills 500,000 at the mark price through a zero-signer CPI-Out
+into `programs/matcher`, a minimal external fixture. The case checks the matcher
+context header, the sequence echo, the filled legs, the market OI, and both
+portfolios.
+
+Verdict: PASS, 0 divergences, 2 tolerated 1 CU deltas.
 
 ## qedsvm/percolator-sweep.json
 

@@ -17,7 +17,7 @@ how that gap gets measured instead of assumed.
 
 ## Status
 
-Version 0.15.0. The differential harness, LiteSVM baseline, process protocol,
+Version 0.16.0. The differential harness, LiteSVM baseline, process protocol,
 generator, shrinker, corpus runner, and reports are working and tested. The
 repository includes a Lean 4 counter compiled by `lean-svm` at commit `1f8b057`
 and a qedsvm adapter.
@@ -46,8 +46,8 @@ Latest local runs, 2026-12-04:
 
 | Suite | Candidate | Cases | Result |
 | --- | --- | --- | --- |
-| Pinned corpus | Agave 4.3.2 | 32 | 32 pass |
-| qedsvm suite | qedsvm `8988595` | 17 | 17 pass |
+| Pinned corpus | Agave 4.3.2 | 34 | 34 pass |
+| qedsvm suite | qedsvm `8988595` | 18 | 18 pass |
 | LeanClient suite | `leansol` 0.19.0 | 3 | 3 pass |
 | Generated Lean counter | Agave 4.3.2 | 1,000 | 1,000 pass |
 | Generated Lean counter | `leansol` 0.19.0 | 250 | 250 pass |
@@ -256,7 +256,8 @@ cases/                   checked-in example cases
 programs/counter/        hand-written Rust sBPF v3 fixture
 programs/lean-counter/   Lean 4 counter compiled by lean-svm
 programs/lean-examples/  Lean 4 Noop, Vault, HashCheck, and token examples
-programs/percolator/     percolator-lean InitDex fixture
+programs/percolator/     percolator-lean fixtures, all 24 operations
+programs/matcher/        external PropAMM matcher fixture
 programs/token/          pinned SPL Token and Token-2022 ELFs
 programs/anchor-vault/   real Anchor token vault fixture
 build-diff/              v0 and v3 build pairs

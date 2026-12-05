@@ -2,7 +2,7 @@
   "schema_version": 1,
   "tool": {
     "name": "solean",
-    "version": "0.15.0"
+    "version": "0.16.0"
   },
   "baseline": {
     "name": "litesvm",
@@ -13,8 +13,8 @@
     "version": "0.18.2 (Agave 4.3.2)"
   },
   "summary": {
-    "total": 32,
-    "passed": 32,
+    "total": 34,
+    "passed": 34,
     "failed": 0,
     "errors": 0
   },
@@ -28,7 +28,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "counter/increment-and-return",
@@ -80,7 +80,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "lean/amm",
@@ -132,7 +132,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "lean/bonding-curve",
@@ -184,7 +184,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "lean/dutch-auction",
@@ -236,7 +236,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "lean/lending",
@@ -288,7 +288,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "percolator/init-dex",
@@ -340,7 +340,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "percolator/insurance",
@@ -392,7 +392,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "percolator/lifecycle",
@@ -444,7 +444,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "percolator/liquidate",
@@ -496,7 +496,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "percolator/market",
@@ -540,6 +540,64 @@
       }
     },
     {
+      "path": "cases/percolator-matcher.toml",
+      "name": "percolator/matcher",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.16.0"
+        },
+        "case": {
+          "name": "percolator/matcher",
+          "hash": "ad932586a13e556b854f6898adadd001a703695ee59b1a9a9a886c655db6dd62",
+          "programs": [
+            {
+              "name": "percolator",
+              "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+              "builtin": false,
+              "sha256": "8b7c53baf8bd2ef3fa0a0a6b6a8b2367d9677fc9b50d0532815840263c55d783"
+            },
+            {
+              "name": "matcher",
+              "id": "APzsarDNWwW5SZjCFA6YT4c8RVP6GxstUKKXnX9uFdnK",
+              "builtin": false,
+              "sha256": "b643c6f61cb3efa5d3e4c50e6949e36ca824b02a5f53b8719d682bc4c9278511"
+            }
+          ],
+          "accounts": 12,
+          "steps": 8
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "config": {
+          "cu_tolerance": 0,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 8,
+          "compared": 8
+        },
+        "divergences": [],
+        "tolerated": [],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 0
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    },
+    {
       "path": "cases/percolator-ops.toml",
       "name": "percolator/ops",
       "status": "pass",
@@ -548,7 +606,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "percolator/ops",
@@ -600,7 +658,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "percolator/sweep",
@@ -652,7 +710,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "percolator/trade",
@@ -704,7 +762,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "lean/amm",
@@ -773,7 +831,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "lean/bonding-curve",
@@ -842,7 +900,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "lean/counter/transitions",
@@ -894,7 +952,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "lean/dutch-auction",
@@ -963,7 +1021,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "lean/hashcheck",
@@ -1015,7 +1073,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "lean/lending",
@@ -1084,7 +1142,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "lean/noop",
@@ -1136,7 +1194,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "lean/vault",
@@ -1188,7 +1246,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "percolator/init-dex",
@@ -1257,7 +1315,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "percolator/insurance",
@@ -1320,7 +1378,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "percolator/lifecycle",
@@ -1383,7 +1441,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "percolator/liquidate",
@@ -1446,7 +1504,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "percolator/market",
@@ -1501,6 +1559,75 @@
       }
     },
     {
+      "path": "cases/qedsvm/percolator-matcher.toml",
+      "name": "percolator/matcher",
+      "status": "pass",
+      "divergences": 0,
+      "report": {
+        "schema_version": 1,
+        "tool": {
+          "name": "solean",
+          "version": "0.16.0"
+        },
+        "case": {
+          "name": "percolator/matcher",
+          "hash": "7a620250f201f74e92a8dc547e8c57f7dded330e96fdf20f708a7603b21fbaae",
+          "programs": [
+            {
+              "name": "percolator",
+              "id": "4D8KeegzuFvypMYfQjwbcParZgEzWtebV6BRon6hBdYz",
+              "builtin": false,
+              "sha256": "8b7c53baf8bd2ef3fa0a0a6b6a8b2367d9677fc9b50d0532815840263c55d783"
+            },
+            {
+              "name": "spl-token",
+              "id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "builtin": false,
+              "sha256": "7b44674b9704fa7640fbebfac68389f338b500b8c2bc29175c27ed66838b5a3c"
+            },
+            {
+              "name": "system",
+              "id": "11111111111111111111111111111111",
+              "builtin": true
+            },
+            {
+              "name": "matcher",
+              "id": "APzsarDNWwW5SZjCFA6YT4c8RVP6GxstUKKXnX9uFdnK",
+              "builtin": false,
+              "sha256": "b643c6f61cb3efa5d3e4c50e6949e36ca824b02a5f53b8719d682bc4c9278511"
+            }
+          ],
+          "accounts": 12,
+          "steps": 8
+        },
+        "baseline": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "candidate": {
+          "name": "litesvm",
+          "version": "0.18.2 (Agave 4.3.2)"
+        },
+        "config": {
+          "cu_tolerance": 1,
+          "ignore_logs": false,
+          "ignore_cu": false
+        },
+        "steps": {
+          "executed": 8,
+          "compared": 8
+        },
+        "divergences": [],
+        "tolerated": [],
+        "verdict": {
+          "passed": true,
+          "divergence_count": 0,
+          "tolerated_count": 0
+        },
+        "trust": "A passing run establishes agreement on the tested inputs, the watched accounts, the outcome class, return data, program logs after runtime framing is removed unless ignored, compute units within tolerance, and payer lamports after cumulative fees are added back. In a build-diff run, agreement is between two builds on the same VM, not between two independent implementations. It does not establish that Agave is correct, that Lean source matches the compiled binary, that compiler proofs are sound, or that the corpus covers the reachable state space."
+      }
+    },
+    {
       "path": "cases/qedsvm/percolator-ops.toml",
       "name": "percolator/ops",
       "status": "pass",
@@ -1509,7 +1636,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "percolator/ops",
@@ -1572,7 +1699,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "percolator/sweep",
@@ -1630,7 +1757,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "percolator/trade",
@@ -1693,7 +1820,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "token/transfers",
@@ -1751,7 +1878,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "system/transfer/insufficient-funds",
@@ -1802,7 +1929,7 @@
         "schema_version": 1,
         "tool": {
           "name": "solean",
-          "version": "0.15.0"
+          "version": "0.16.0"
         },
         "case": {
           "name": "system/transfer/happy-path",

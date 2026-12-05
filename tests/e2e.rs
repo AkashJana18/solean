@@ -185,7 +185,7 @@ fn a_corpus_run_summarizes_every_case() {
 
     let json = fs::read_to_string(summary).unwrap();
     assert!(json.contains("\"failed\": 0"));
-    assert!(json.contains("\"passed\": 32"));
+    assert!(json.contains("\"passed\": 34"));
 }
 
 #[test]

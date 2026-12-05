@@ -27,6 +27,7 @@ under `cases/qedsvm/`.
 | `percolator-trade.toml` | `percolator-lean` core | 15 | InitDex, market creation, funded portfolios, open 1,000,000, a reward claim, close 500,000, leg refresh, matcher context, wind-down, and force close |
 | `percolator-liquidate.toml` | `percolator-lean` core | 21 | InitDex, market creation, trade, a seven-step oracle ramp, mode 0 liquidation, dead-leg clearing, resolution, claim, tombstone, and rent reclaim |
 | `percolator-sweep.toml` | `percolator-lean` core | 2 | Seeded Dex surplus swept from the vault to the fee vault |
+| `percolator-matcher.toml` | `percolator-lean` core | 8 | `TradeWithMatcher` against an external matcher fixture that fills at the mark price |
 | `token-transfers.toml` | SPL Token and Token-2022 | 6 | Successful, insufficient-funds, and owner-mismatch transfers on both token programs |
 
 Run the suite:
@@ -64,6 +65,7 @@ qedsvm-compatible variants.
 | `percolator-trade.toml` | `percolator-lean` core | 15 | InitDex, market creation, funded portfolios, open 1,000,000, a reward claim, close 500,000, leg refresh, matcher context, wind-down, and force close |
 | `percolator-liquidate.toml` | `percolator-lean` core | 21 | InitDex, market creation, trade, a seven-step oracle ramp, mode 0 liquidation, dead-leg clearing, resolution, claim, tombstone, and rent reclaim |
 | `percolator-sweep.toml` | `percolator-lean` core | 2 | Seeded Dex surplus swept from the vault to the fee vault |
+| `percolator-matcher.toml` | `percolator-lean` core | 8 | `TradeWithMatcher` against an external matcher fixture that fills at the mark price |
 
 ## Build-diff cases
 
