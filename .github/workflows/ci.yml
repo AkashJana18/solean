@@ -88,7 +88,7 @@ jobs:
             --html reports/leanclient/generated.html
       - name: Upload LeanClient reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: leanclient-reports
           path: reports/leanclient/*
