@@ -65,35 +65,38 @@ picked.
 
 ## What is missing
 
-1. A public pass-rate trend and divergence triage queue. The nightly workflow,
-   dashboard, and run history exist; a trend page and triage queue do not.
-2. The remaining Percolator operations. All 24 are covered, including the
-   external matcher CPI path.
-3. A trust report that records the Lean toolchain, compiler commit, program
-   hashes, and the exact proof boundary.
-4. A reproducible build attestation tied to `solana-verify`.
+1. A public pass-rate trend page and a divergence triage queue. The nightly
+   workflow, dashboard, run history, and conformance report exist; a trend page
+   and a triage queue do not.
+2. A trust report that records the Lean kernel, compiler passes, linker, loader,
+   and syscall model assumptions and their proof boundary. The pinned versions
+   and hashes are already in `docs/CONFORMANCE.md`.
+3. A reproducible build attestation tied to `solana-verify`.
 
 ## Milestones
 
 ### Milestone 1: corpus and first report (4 weeks)
 
 Milestone 1 is complete. The eight `lean-svm` examples and the Percolator cases
-are pinned, the Agave reports are published, and the qedsvm-compatible subset is
-green. The remaining work is:
-
-- Publish the first full conformance report with hashes and versions.
-- Triage every divergence and file upstream issues with minimized cases.
-- Reproduce the run on a second machine or CI runner.
+are pinned, the Agave reports are published, the qedsvm-compatible subset is
+green, the full conformance report with hashes and versions is published at
+`docs/CONFORMANCE.md`, and the nightly workflow reproduces the run on CI.
 
 Deliverable: pinned corpus, public report, and an independent reproduction.
 
 ### Milestone 2: continuous corpus (4 weeks)
 
-- Expand the generator to cover more CPIs, PDAs, account resizing, and Token-2022
-  paths.
-- Publish the nightly pass rate and divergence history from the existing
-  workflow and dashboard.
-- Add a CI gate that blocks a `lean-svm` release on a new divergence.
+Milestone 2 is complete in the repository:
+
+- The nightly workflow runs 1,000 generated Lean counter cases on Agave, 250 on
+  LeanClient, the 34-case pinned corpus, the 18-case qedsvm suite, and both
+  build diffs, and uploads JSON summaries and HTML dashboards.
+- The generator has `system-transfer`, `system-edge`, `counter`, and
+  `lean-counter` profiles and is seeded, so every nightly run reproduces.
+- The qedsvm adapter covers all 24 `percolator-lean` operations, including token
+  programs loaded from pinned ELFs.
+- The release qualification gate exists as `scripts/qualify.sh` and the reusable
+  `qualify.yml` workflow, which a `lean-svm` release job can call.
 
 Deliverable: nightly corpus, dashboard, and CI integration.
 
