@@ -65,9 +65,10 @@ picked.
 
 ## What is missing
 
-1. A public pass-rate trend page and a divergence triage queue. The nightly
-   workflow, dashboard, run history, and conformance report exist; a trend page
-   and a triage queue do not.
+1. A divergence triage queue. The nightly workflow, dashboard, run history,
+   conformance report, and the committed trend history under `docs/status/`
+   exist. Enabling GitHub Pages publishes the trend page; a triage queue does
+   not exist.
 2. A review of the trust report by an independent reader. The first trust
    report is published at `docs/TRUST_REPORT.md`.
 3. A reproducible build attestation tied to `solana-verify`.

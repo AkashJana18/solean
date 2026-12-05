@@ -57,6 +57,10 @@ Each job uploads its JSON summaries and HTML dashboards. The pass rate is the
 `passed / total` ratio in the summary. A divergence or a case error fails the
 job, so a red nightly run is the published signal.
 
+The `publish` job aggregates the summaries into `docs/status/history.json` and
+commits one entry per day. `docs/status/index.html` renders the history, so
+enabling GitHub Pages on `docs/` turns it into the public trend page.
+
 Local timing on an M-series laptop: 1,000 generated cases on Agave take about 50
 seconds. The qedsvm job builds the Lean VM on the first run and caches the checkout and
 its `.lake` build afterwards. The LeanClient job is slower because each case starts a process.

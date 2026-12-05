@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>solean nightly status</title>
+<style>
+:root { color-scheme: light dark; }
+body { margin: 0; padding: 2rem; font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; background: #f6f7f9; color: #16181d; }
+h1 { margin: 0 0 .25rem; font-size: 1.5rem; }
+.sub { color: #5b6472; margin-bottom: 1.5rem; }
+.cards { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.card { background: #fff; border: 1px solid #e2e6ec; border-radius: 10px; padding: .75rem 1rem; min-width: 9rem; }
+.card b { display: block; font-size: 1.4rem; }
+.pass { color: #0b7a3b; }
+.fail { color: #b42318; }
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e2e6ec; border-radius: 10px; overflow: hidden; }
+th, td { text-align: left; padding: .5rem .7rem; border-bottom: 1px solid #eef1f5; }
+th { background: #f0f3f7; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+tr:last-child td { border-bottom: 0; }
+footer { margin-top: 2rem; color: #5b6472; font-size: .9rem; max-width: 70rem; }
+</style>
+</head>
+<body>
+<h1>solean nightly status</h1>
+<div class="sub">Pass rates recorded by the nightly workflow. A pass is evidence for the tested inputs, not a proof.</div>
+<div class="cards">
+<div class="card"><b id="pinned">-</b>pinned corpus</div>
+<div class="card"><b id="qedsvm">-</b>qedsvm suite</div>
+<div class="card"><b id="leanclient">-</b>LeanClient suite</div>
+<div class="card"><b id="generated">-</b>generated corpus</div>
+</div>
+<table>
+<thead><tr><th>date</th><th>pinned</th><th>qedsvm</th><th>leanclient</th><th>generated</th><th>build diffs</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<footer>
+<a href="https://github.com/AkashJana18/solean">solean</a> is an independent differential conformance harness for
+Lean-on-Solana artifacts. See the repository for the trust boundary and the
+per-case evidence.
+</footer>
+<script>
+const pct = (v) => (v === null || v === undefined || v.total === undefined) ? "n/a"
+  : v.passed + "/" + v.total;
+const ok = (v) => {
+  if (v === null || v === undefined) return "";
+  const pass = v.total === undefined ? v.passed === true : v.passed === v.total;
+  return pass ? "pass" : "fail";
+};
+fetch("history.json")
+  .then((r) => r.json())
+  .then((data) => {
+    const runs = (data.runs || []).slice().reverse();
+    if (runs.length > 0) {
+      const last = runs[0];
+      document.getElementById("pinned").textContent = pct(last.pinned);
+      document.getElementById("qedsvm").textContent = pct(last.qedsvm);
+      document.getElementById("leanclient").textContent = pct(last.leanclient);
+      document.getElementById("generated").textContent = pct(last.agave_generated);
+    }
+    const rows = document.getElementById("rows");
+    for (const run of runs) {
+      const tr = document.createElement("tr");
+      const diffs = [run.counter_build_diff, run.anchor_vault_build_diff]
+        .map((v) => ok(v)).filter((s) => s !== "").join(", ") || "n/a";
+      const cells = [run.date.slice(0, 10), pct(run.pinned), pct(run.qedsvm),
+        pct(run.leanclient), pct(run.agave_generated), diffs];
+      for (const [i, cell] of cells.entries()) {
+        const td = document.createElement("td");
+        td.textContent = cell;
+        if (i > 0 && i < 5 && cell !== "n/a") {
+          const [p, t] = cell.split("/").map(Number);
+          td.className = p === t ? "pass" : "fail";
+        }
+        tr.appendChild(td);
+      }
+      rows.appendChild(tr);
+    }
+  });
+</script>
+</body>
+</html>
