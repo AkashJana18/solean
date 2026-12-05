@@ -272,6 +272,7 @@ tests/                   end-to-end tests
 - `docs/CASES.md`: the checked-in corpus and how to add a case
 - `docs/BUILD_DIFF.md`: the v0 to v3 build-diff workflow
 - `docs/QUALIFY.md`: the release qualification gate and the nightly corpus
+- `docs/CONFORMANCE.md`: the consolidated conformance report
 - `docs/FINDINGS.md`: conformance results and the first Agave versus qedsvm run
 - `docs/ADAPTERS.md`: how to wrap a VM in the batch protocol
 - `docs/GRANT.md`: scoped grant proposal and milestones
