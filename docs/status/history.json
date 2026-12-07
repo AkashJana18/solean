@@ -50,6 +50,31 @@
    "anchor_vault_build_diff": {
     "passed": true
    }
+  },
+  {
+   "date": "2026-12-07T14:24:31Z",
+   "agave_generated": {
+    "passed": 1000,
+    "total": 1000
+   },
+   "pinned": {
+    "passed": 34,
+    "total": 34
+   },
+   "qedsvm": {
+    "passed": 18,
+    "total": 18
+   },
+   "leanclient": {
+    "passed": 250,
+    "total": 250
+   },
+   "counter_build_diff": {
+    "passed": true
+   },
+   "anchor_vault_build_diff": {
+    "passed": true
+   }
   }
  ]
 }
