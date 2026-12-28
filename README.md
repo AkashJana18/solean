@@ -17,7 +17,7 @@ how that gap gets measured instead of assumed.
 
 ## Status
 
-Version 0.16.0. The differential harness, LiteSVM baseline, process protocol,
+Version 0.17.0. The differential harness, LiteSVM baseline, process protocol,
 generator, shrinker, corpus runner, and reports are working and tested. The
 repository includes a Lean 4 counter compiled by `lean-svm` at commit `1f8b057`
 and a qedsvm adapter.
