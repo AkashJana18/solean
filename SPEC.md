@@ -165,6 +165,10 @@ Rules:
   `pubkey` or `signer_seed`. If both are present they must agree.
 - A step references a program by name and accounts by name. Literal pubkeys are
   accepted for interoperability, but named references are preferred.
+- A step may list the same account more than once, as a Solana instruction can.
+  Order is kept. Every mention gets the union of the `is_signer` and
+  `is_writable` flags given for that account, because a Solana message stores
+  each account once. The watch set still contains it once.
 - Data uses `hex:`, `base64:`, or `utf8:` prefixes. `""` means empty.
 - A step can set `clock_slot = N` to set the Clock sysvar before execution.
   Omitting it keeps the environment clock, which starts at slot 1.

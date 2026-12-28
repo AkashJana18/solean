@@ -322,6 +322,49 @@ is_writable = true
     }
 
     #[test]
+    fn executes_a_step_that_repeats_an_account() {
+        let raw = format!(
+            r#"
+schema_version = 1
+name = "litesvm/repeated-account"
+
+[[programs]]
+name = "system"
+id = "{SYSTEM}"
+builtin = true
+
+[[accounts]]
+name = "payer"
+signer_seed = "payer"
+lamports = 10_000_000_000
+
+[[steps]]
+program = "system"
+data = "hex:0200000000e1f50500000000"
+
+[[steps.accounts]]
+account = "payer"
+is_signer = true
+is_writable = true
+
+[[steps.accounts]]
+account = "payer"
+is_writable = true
+"#
+        );
+        let fixture = Case::from_toml_str(&raw).unwrap().prepare(".").unwrap();
+        let mut session = LiteSvmBackend::new().open_session(&fixture).unwrap();
+        let observation = session.execute(&fixture.steps[0], 0).unwrap();
+        // A transfer to itself only costs the fee, and is observed once.
+        assert_eq!(observation.outcome, Outcome::Success);
+        assert_eq!(observation.accounts.len(), 1);
+        assert_eq!(
+            observation.accounts[0].lamports,
+            10_000_000_000 - observation.fee.unwrap()
+        );
+    }
+
+    #[test]
     fn repeated_identical_instructions_are_distinct_transactions() {
         let data = "hex:0200000000e1f50500000000";
         let raw = format!(
