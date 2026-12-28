@@ -85,6 +85,9 @@ Rules:
 - Snapshot every account in the request's account list that exists after the
   step. Omit an account with zero lamports, because Agave purges it at the
   transaction boundary. Do not add accounts that were not in the request.
+- A step can list the same account more than once. Every mention carries the same
+  flags. Pass all of them to the VM in order, as one shared account rather than
+  separate copies. A backend that cannot do this must exit non-zero.
 - Apply the step's `clock_slot`, when present, to the VM's Clock sysvar before
   execution. Leaving the clock at its default is a backend difference, not a
   program difference.

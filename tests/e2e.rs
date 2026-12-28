@@ -132,6 +132,31 @@ fn anchor_vault_build_diff_compares_v0_and_v3() {
 }
 
 #[test]
+fn an_anchor_build_diff_accepts_repeated_program_accounts() {
+    // Anchor marks every empty optional account with the program's own ID, so a
+    // step with two of them lists that ID twice.
+    let program = "7Ygt9ghxooFNu4aH8TbsNpvXVTZUxQx45Dm6dvYQHKYJ";
+    let meta = format!("[[steps.accounts]]\npubkey = \"{program}\"\n\n");
+    let root = env!("CARGO_MANIFEST_DIR");
+    let case = fs::read_to_string("build-diff/anchor-vault-v0-v3.toml")
+        .unwrap()
+        .replace("../programs", &format!("{root}/programs"))
+        .replace("[expect]", &format!("{meta}{meta}[expect]"));
+    assert_eq!(case.matches(&meta).count(), 2);
+
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("repeated.toml");
+    fs::write(&path, case).unwrap();
+    solean()
+        .args(["build-diff", "--case", path.to_str().unwrap()])
+        .args(["--baseline-build", "v0", "--candidate-build", "v3"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("steps: 3 executed, 3 compared"))
+        .stdout(predicate::str::contains("verdict: PASS"));
+}
+
+#[test]
 fn build_diff_rejects_an_unknown_build() {
     solean()
         .args([

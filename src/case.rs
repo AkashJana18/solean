@@ -497,7 +497,6 @@ impl Case {
                     step.program
                 )));
             }
-            let mut seen = BTreeSet::new();
             for meta in &step.accounts {
                 match (&meta.account, &meta.pubkey) {
                     (Some(name), None) => {
@@ -520,16 +519,6 @@ impl Case {
                             "step {index} account meta needs account or pubkey"
                         )));
                     }
-                }
-                let key = meta
-                    .account
-                    .clone()
-                    .or_else(|| meta.pubkey.clone())
-                    .unwrap_or_default();
-                if !seen.insert(key.clone()) {
-                    return Err(CaseError::Invalid(format!(
-                        "step {index} contains duplicate account {key:?}"
-                    )));
                 }
             }
         }
@@ -762,14 +751,33 @@ impl Case {
                         "step {index} marks account {pubkey} as a signer but no signer_seed is available"
                     )));
                 }
-                watch
-                    .entry(meta.account.clone().unwrap_or_else(|| format!("@{pubkey}")))
-                    .or_insert(pubkey);
+                // A literal pubkey can repeat an account that is already watched
+                // under its declared name. Watch each address once.
+                if !watch.values().any(|watched| *watched == pubkey) {
+                    watch.insert(format!("@{pubkey}"), pubkey);
+                }
                 metas.push(ResolvedAccountMeta {
                     pubkey,
                     is_signer: meta.is_signer,
                     is_writable: meta.is_writable,
                 });
+            }
+
+            // A Solana message holds each account once, so every mention of an
+            // account gets the strongest flags that any mention asked for. An
+            // instruction-level backend never builds that message, so resolve the
+            // flags here. Otherwise it would run with different privileges.
+            let mut flags: BTreeMap<Address, (bool, bool)> = BTreeMap::new();
+            for meta in &metas {
+                let (is_signer, is_writable) = flags.entry(meta.pubkey).or_default();
+                *is_signer |= meta.is_signer;
+                *is_writable |= meta.is_writable;
+            }
+            for meta in &mut metas {
+                if let Some(&(is_signer, is_writable)) = flags.get(&meta.pubkey) {
+                    meta.is_signer = is_signer;
+                    meta.is_writable = is_writable;
+                }
             }
 
             steps.push(ResolvedStep {
@@ -1187,7 +1195,72 @@ is_writable = true
     }
 
     #[test]
-    fn rejects_duplicate_step_accounts() {
+    fn repeated_step_accounts_keep_their_order_and_share_flags() {
+        let payer = derive_keypair("payer").pubkey();
+        let raw = minimal(
+            r#"
+[[accounts]]
+name = "payer"
+signer_seed = "payer"
+lamports = 10_000_000_000
+
+[[accounts]]
+name = "state"
+pubkey = "9xQeWvG816bUx9EPfN7i9qE7f9x9Zk9x9Zk9x9Zk9x9Z"
+lamports = 1
+"#,
+            &format!(
+                r#"
+[[steps]]
+program = "system"
+
+[[steps.accounts]]
+account = "state"
+
+[[steps.accounts]]
+account = "payer"
+is_signer = true
+
+[[steps.accounts]]
+account = "state"
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "{payer}"
+is_writable = true
+
+[[steps.accounts]]
+pubkey = "{SYSTEM}"
+
+[[steps.accounts]]
+pubkey = "{SYSTEM}"
+"#
+            ),
+        );
+        let fixture = Case::from_toml_str(&raw).unwrap().prepare(".").unwrap();
+        let state = parse_address("9xQeWvG816bUx9EPfN7i9qE7f9x9Zk9x9Zk9x9Zk9x9Z", "state").unwrap();
+        let system = parse_address(SYSTEM, "system").unwrap();
+        let metas: Vec<_> = fixture.steps[0]
+            .accounts
+            .iter()
+            .map(|meta| (meta.pubkey, meta.is_signer, meta.is_writable))
+            .collect();
+        assert_eq!(
+            metas,
+            [
+                (state, false, true),
+                (payer, true, true),
+                (state, false, true),
+                (payer, true, true),
+                (system, false, false),
+                (system, false, false),
+            ]
+        );
+    }
+
+    #[test]
+    fn an_account_named_and_repeated_by_pubkey_is_watched_once() {
+        let payer = derive_keypair("payer").pubkey();
         let raw = minimal(
             r#"
 [[accounts]]
@@ -1195,23 +1268,23 @@ name = "payer"
 signer_seed = "payer"
 lamports = 10_000_000_000
 "#,
-            r#"
+            &format!(
+                r#"
 [[steps]]
 program = "system"
 
 [[steps.accounts]]
 account = "payer"
 is_signer = true
-is_writable = true
 
 [[steps.accounts]]
-account = "payer"
-is_signer = true
-is_writable = true
-"#,
+pubkey = "{payer}"
+"#
+            ),
         );
-        let error = Case::from_toml_str(&raw).unwrap_err().to_string();
-        assert!(error.contains("duplicate account"));
+        let fixture = Case::from_toml_str(&raw).unwrap().prepare(".").unwrap();
+        let watched: Vec<_> = fixture.watch.iter().map(|w| w.name.as_str()).collect();
+        assert_eq!(watched, ["payer"]);
     }
 
     #[test]

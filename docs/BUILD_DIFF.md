@@ -96,6 +96,19 @@ sha256 = "f276f2d3..."
 Every build has a name, path, and digest. A program cannot mix `builds` with a
 top-level `path` or `sha256`.
 
+### Empty optional accounts
+
+Anchor expects the program's own ID in place of every empty optional account. List
+it once for each empty slot, in order:
+
+```toml
+[[steps.accounts]]
+pubkey = "<program id>"
+
+[[steps.accounts]]
+pubkey = "<program id>"
+```
+
 ## Building your program two ways
 
 For a Rust or Anchor program:
