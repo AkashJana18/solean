@@ -261,6 +261,8 @@ For each step, compare in this order:
    can override the slot with `clock_slot`. The baseline advances the blockhash
    before each step, so a repeated instruction is a distinct transaction and
    signature deduplication is not compared.
+   It runs with the features active on mainnet: LiteSVM's own list plus the
+   later activations in `src/backends/litesvm.rs`, last checked on 2026-12-30.
 7. **Build diff**: a build-diff run selects one named build per side, executes
    the same accounts and steps on the same VM, and applies rules 1 through 6.
    Program hashes for both builds are recorded in the report. A CU delta across
